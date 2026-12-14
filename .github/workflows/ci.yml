@@ -29,3 +29,4 @@ jobs:
         run: |
           node --check demo.js
           node test.mjs .corewiz
+          node gallery.mjs .corewiz
