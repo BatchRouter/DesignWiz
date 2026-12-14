@@ -27,11 +27,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BatchRouter/CoreWiz
+          ref: 98a90d9d38b3e7ae92e9092ec68c0cbffda9acd0
+          path: .corewiz
+          persist-credentials: false
       - name: Stage gallery files
-        run: |
-          mkdir -p _site/fonts
-          cp index.html demo.css demo.js designwiz.css LICENSE NOTICE _site/
-          cp fonts/wiz-inter.ttf fonts/Inter-LICENSE.txt fonts/SOURCE.md _site/fonts/
+        run: node gallery.mjs .corewiz
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

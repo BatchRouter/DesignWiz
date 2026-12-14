@@ -8,6 +8,12 @@ Open [index.html](index.html) from a checkout in a browser. The gallery runs dir
 
 The gallery's Settings picker and palette swatches update the same browser preview. **Use app palette** restores CoreWiz in that preview. On desktop, Wiz apps can follow the shared per-user ShellWiz palette and fall back to their own product palette. See the [CoreWiz design guide](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/design.md) for the persistence and Rust APIs.
 
+## Hosted gallery
+
+Explore the [DesignWiz gallery](https://batchrouter.github.io/DesignWiz/) or visit the [Wiz directory](https://batchrouter.github.io/). The hosted page uses the shared optional analytics control from CoreWiz. A page view requires consent. The settings search, palette selections and form contents stay in the browser. See the [privacy notice](https://batchrouter.github.io/DocWiz/privacy/).
+
+Run `node gallery.mjs ../CoreWiz` for the Pages build. Keep the CoreWiz revision aligned in both workflows and `tokens.json`. Only the generated site includes the consent control. The local example and distributed stylesheet work offline without analytics.
+
 ## Use the stylesheet
 
 Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/designwiz.css` through your bundler. Apply the theme class to an application container and choose a product key such as `spacewiz`. Omitting the key uses CoreWiz.
