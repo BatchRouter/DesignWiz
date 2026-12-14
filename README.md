@@ -1,0 +1,48 @@
+# DesignWiz
+
+DesignWiz is the shared web design system and interactive pattern gallery for Wiz products. It provides 14 product palettes, layout and typography tokens, accessible native controls, and a Settings example. Built by [BatchRouter](https://batchrouter.com). Native Rust components live in [CoreWiz](https://github.com/BatchRouter/CoreWiz/tree/dev/crates/wiz-ui).
+
+## Quick start
+
+Open [index.html](index.html) from a checkout in a browser. The gallery runs directly from disk and loads its Inter font locally. Change the palette, try the form controls and use the Settings search. With focus inside Settings, Ctrl+F or Command+F focuses the search, arrow keys move through matches and Esc clears the filter.
+
+The gallery's Settings picker and palette swatches update the same browser preview. **Use app palette** restores CoreWiz in that preview. On desktop, Wiz apps can follow the shared per-user ShellWiz palette and fall back to their own product palette. See the [CoreWiz design guide](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/design.md) for the persistence and Rust APIs.
+
+## Use the stylesheet
+
+Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/designwiz.css` through your bundler. Apply the theme class to an application container and choose a product key such as `spacewiz`. Omitting the key uses CoreWiz.
+
+```html
+<section class="wiz-chrome" data-wiz-product="spacewiz">
+  <div class="wiz-panel">
+    <label class="wiz-choice">
+      <input type="checkbox" class="wiz-check" checked>
+      Show folder sizes
+    </label>
+    <button class="wiz-button wiz-button--primary">Apply</button>
+  </div>
+</section>
+```
+
+- **Palettes** expose `--wiz-chrome-*` tokens. The base colors match CoreWiz and the interaction fills use the same blends.
+- **Controls** use `wiz-check`, `wiz-radio`, `wiz-switch`, `wiz-field` and `wiz-button`. Label each input. A switch is a checkbox with `role="switch"`. A mixed checkbox uses the native `indeterminate` DOM property.
+- **Layout and type** use `--wiz-space-1` through `--wiz-space-9`, `--wiz-type-*` and `--wiz-control-height`.
+- **Settings** use `wiz-settings`, `wiz-settings-layout`, `wiz-settings-sidebar`, `wiz-settings-nav`, `wiz-settings-page`, `wiz-settings-card` and `wiz-settings-row`. Use buttons with `aria-current="true"` for the active page and `aria-controls` referencing the corresponding panel. Supply the navigation and filter behavior in your app.
+- **Fonts** use an Inter-first system stack. The gallery includes a local [Inter subset](fonts/SOURCE.md).
+
+## Development
+
+Use Node.js 20 or newer. The test suite runs without installing dependencies.
+
+```sh
+npm test
+node test.mjs ../CoreWiz
+```
+
+The optional CoreWiz path checks the shared Rust palette, available control metrics and font against the web package. CI uses the CoreWiz revision recorded in [tokens.json](tokens.json). When updating shared tokens, update that revision and the pinned CoreWiz checkout in the CI workflow together.
+
+To make a local tarball, run `npm pack --ignore-scripts`. The resulting `batchrouter-designwiz-0.2.0.tgz` includes the stylesheet, this guide and the license files. The interactive gallery and font are part of the repository rather than the npm archive.
+
+## License
+
+DesignWiz is licensed under [Apache 2.0](LICENSE). The bundled Inter subset is licensed separately under the [SIL Open Font License 1.1](fonts/Inter-LICENSE.txt).

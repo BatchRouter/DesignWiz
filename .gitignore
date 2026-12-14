@@ -1,0 +1,6 @@
+/.initial-prototype/
+/dist/
+/node_modules/
+/.corewiz/
+/_site/
+*.tgz

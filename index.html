@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" class="wiz-chrome" data-wiz-product="corewiz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>DesignWiz Pattern Library</title>
+  <link rel="stylesheet" href="designwiz.css">
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#patterns">Skip to patterns</a>
+  <header class="masthead">
+    <a class="wordmark" href="#top"><span class="mark" aria-hidden="true">W</span> DesignWiz</a>
+    <p class="wiz-caption">Pattern library <span>v0.2.0</span></p>
+  </header>
+  <div class="page" id="top">
+    <aside class="rail">
+      <fieldset id="palettes">
+        <legend>Product palette</legend>
+        <label class="palette"><input type="radio" name="palette" value="corewiz" checked><span class="palette-name"><i aria-hidden="true" style="--swatch:#82c9ff"></i>CoreWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="startwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#f7d56f"></i>StartWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="spacewiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#78e7bb"></i>SpaceWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="searchwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#6fe2bd"></i>SearchWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="copywiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#ffc46b"></i>CopyWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="zipwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#57dcca"></i>ZipWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="mcpwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#8ab8ff"></i>McpWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="diskwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#6ed3f0"></i>DiskWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="apiwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#73e3ec"></i>ApiWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="grepwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#ffa97e"></i>GrepWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="hashwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#f7d56f"></i>HashWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="watchwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#f79a9a"></i>WatchWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="benchwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#9bdc91"></i>BenchWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="docwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#82c9ff"></i>DocWiz</span></label>
+      </fieldset>
+      <nav aria-label="On this page">
+        <a href="#controls">Controls</a>
+        <a href="#fields">Fields</a>
+        <a href="#settings">Settings</a>
+        <a href="#foundation">Foundations</a>
+      </nav>
+    </aside>
+    <main id="patterns">
+      <section class="intro">
+        <div>
+          <div class="intro-tag"><span></span> <strong id="active-product">CoreWiz</strong> palette</div>
+          <h1>Wiz UI patterns</h1>
+          <p>Shared palettes, typography and native controls for Wiz products.</p>
+        </div>
+        <div class="preview-colors" aria-label="Current palette">
+          <span title="Accent"></span><span title="Active"></span><span title="Surface"></span><span title="Raised"></span>
+        </div>
+      </section>
+
+      <section class="pattern-section" id="controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controls</h2>
+        <div class="cards">
+          <fieldset class="pattern">
+            <legend>Checkboxes</legend>
+            <div class="examples">
+              <label class="wiz-choice"><input class="wiz-check" id="all-folders" type="checkbox">All folders</label>
+              <label class="wiz-choice"><input class="wiz-check subfolder" type="checkbox" checked>Documents</label>
+              <label class="wiz-choice"><input class="wiz-check subfolder" type="checkbox">Downloads</label>
+              <label class="wiz-choice"><input class="wiz-check" type="checkbox" disabled>Network locations</label>
+            </div>
+          </fieldset>
+          <fieldset class="pattern">
+            <legend>Radio buttons</legend>
+            <div class="examples">
+              <label class="wiz-choice"><input class="wiz-radio" type="radio" name="alignment" checked>Centered</label>
+              <label class="wiz-choice"><input class="wiz-radio" type="radio" name="alignment">Left aligned</label>
+              <label class="wiz-choice"><input class="wiz-radio" type="radio" name="alignment" disabled>Right aligned</label>
+            </div>
+          </fieldset>
+          <fieldset class="pattern">
+            <legend>Switches</legend>
+            <div class="examples">
+              <label class="wiz-choice"><input class="wiz-switch" role="switch" type="checkbox" checked>Show date</label>
+              <label class="wiz-choice"><input class="wiz-switch" role="switch" type="checkbox">Show storage</label>
+              <label class="wiz-choice"><input class="wiz-switch" role="switch" type="checkbox" disabled>Sync settings</label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="pattern-section" id="fields" aria-labelledby="fields-title">
+        <h2 id="fields-title">Fields and actions</h2>
+        <form class="wiz-panel sample-form" id="sample-form">
+          <label class="wiz-field-group">
+            <span class="wiz-label">Workspace name</span>
+            <input class="wiz-field" name="workspace" placeholder="My workspace" required>
+          </label>
+          <label class="wiz-field-group">
+            <span class="wiz-label">View</span>
+            <select class="wiz-field" name="view"><option>Details</option><option>List</option><option>Tiles</option></select>
+          </label>
+          <div class="form-actions wiz-row">
+            <button type="submit" class="wiz-button wiz-button--primary">Apply settings</button>
+            <button type="reset" class="wiz-button">Reset</button>
+            <button type="button" class="wiz-button wiz-button--quiet" disabled>Sync</button>
+            <output class="wiz-caption wiz-muted" id="form-status" role="status"></output>
+          </div>
+        </form>
+      </section>
+
+      <section class="pattern-section" id="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Settings</h2>
+        <div class="wiz-settings">
+          <div class="settings-masthead">
+            <h3>Desktop preferences</h3>
+            <span class="settings-key" aria-hidden="true"><kbd id="settings-find-key">Ctrl</kbd> <kbd>F</kbd></span>
+          </div>
+          <div class="wiz-settings-layout">
+            <aside class="wiz-settings-sidebar">
+              <label class="wiz-field-group">
+                <span class="visually-hidden">Search settings</span>
+                <input class="wiz-field" id="settings-search" type="search" placeholder="Search settings" autocomplete="off" aria-controls="settings-pages">
+              </label>
+              <nav class="wiz-settings-nav" id="settings-pages" aria-label="Settings pages">
+                <button class="wiz-settings-page" type="button" aria-controls="settings-appearance" aria-current="true">Appearance</button>
+                <button class="wiz-settings-page" type="button" aria-controls="settings-taskbar">Taskbar</button>
+                <button class="wiz-settings-page" type="button" aria-controls="settings-search-pane">Search</button>
+                <button class="wiz-settings-page" type="button" aria-controls="settings-advanced">Advanced</button>
+              </nav>
+              <p class="visually-hidden" id="settings-results" role="status"></p>
+            </aside>
+
+            <div class="settings-content">
+              <div id="settings-appearance" data-settings-keywords="theme product palette colour color display desktop widgets tiles">
+                <h4>Appearance</h4>
+                <section class="wiz-settings-card">
+                  <h5>Shared palette</h5>
+                  <p class="wiz-caption wiz-muted">Choose a Wiz product palette to preview across this gallery.</p>
+                  <label class="wiz-settings-row">
+                    <span>Product palette</span>
+                    <select class="wiz-field" id="settings-palette"><option value="">Use app palette</option></select>
+                  </label>
+                </section>
+                <section class="wiz-settings-card">
+                  <h5>Desktop widgets</h5>
+                  <label class="wiz-settings-row wiz-choice"><span>Clock</span><input type="checkbox" class="wiz-switch" role="switch" checked></label>
+                  <label class="wiz-settings-row wiz-choice"><span>Storage</span><input type="checkbox" class="wiz-switch" role="switch"></label>
+                </section>
+              </div>
+
+              <div id="settings-taskbar" data-settings-keywords="start alignment left center centre position shortcuts pins pinned apps" hidden>
+                <h4>Taskbar</h4>
+                <section class="wiz-settings-card">
+                  <h5>Start alignment</h5>
+                  <p class="wiz-caption wiz-muted">Choose where Start and the app icons sit.</p>
+                  <fieldset class="settings-option-group wiz-row">
+                    <legend class="visually-hidden">Start alignment</legend>
+                    <label class="wiz-choice"><input type="radio" name="settings-alignment" class="wiz-radio" checked>Center</label>
+                    <label class="wiz-choice"><input type="radio" name="settings-alignment" class="wiz-radio">Left</label>
+                  </fieldset>
+                </section>
+                <section class="wiz-settings-card">
+                  <h5>App shortcuts</h5>
+                  <label class="wiz-settings-row wiz-choice"><span>Show pinned apps</span><input type="checkbox" class="wiz-switch" role="switch" checked></label>
+                </section>
+              </div>
+
+              <div id="settings-search-pane" data-settings-keywords="searchwiz index indexed files results search box suggestion suggestions" hidden>
+                <h4>Search</h4>
+                <section class="wiz-settings-card">
+                  <h5>Result sources</h5>
+                  <p class="wiz-caption wiz-muted">Choose what appears alongside matching apps.</p>
+                  <label class="wiz-settings-row wiz-choice"><span>Include indexed files</span><input type="checkbox" class="wiz-switch" role="switch" checked></label>
+                  <label class="wiz-settings-row wiz-choice"><span>Include open windows</span><input type="checkbox" class="wiz-switch" role="switch" checked></label>
+                </section>
+              </div>
+
+              <div id="settings-advanced" data-settings-keywords="keyboard shortcut shortcuts hotkey focus recovery return compatibility logs diagnostics" hidden>
+                <h4>Advanced</h4>
+                <section class="wiz-settings-card">
+                  <h5>Keyboard shortcuts</h5>
+                  <div class="wiz-settings-row"><span>Focus settings search</span><span class="wiz-muted" id="settings-find-label">Ctrl+F</span></div>
+                  <p class="wiz-caption wiz-muted">Use the arrow keys to browse matching pages. Press Esc to clear the search.</p>
+                </section>
+              </div>
+              <div id="settings-empty" class="wiz-settings-card" hidden>
+                <h4>No matching settings</h4>
+                <p class="wiz-caption wiz-muted">Try “palette”, “index”, or “shortcut”.</p>
+                <button class="wiz-button" type="button" id="settings-clear">Clear search</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pattern-section" id="foundation" aria-labelledby="foundation-title">
+        <h2 id="foundation-title">Foundations</h2>
+        <div class="foundations">
+          <div class="wiz-panel type">
+            <h3>Type scale</h3>
+            <div class="type-specimen"><span class="wiz-display">Workspaces</span><small>48</small></div>
+            <div class="type-specimen"><span class="wiz-title">Overview</span><small>32</small></div>
+            <div class="type-specimen"><span class="wiz-heading">Preferences</span><small>20</small></div>
+            <div class="type-specimen"><span class="wiz-label">Workspace name</span><small>14</small></div>
+            <div class="type-specimen"><span class="wiz-caption">Last saved today</span><small>12</small></div>
+          </div>
+          <div class="wiz-panel spacing">
+            <h3>Spacing</h3>
+            <div class="space-specimen">
+              <div><span style="--size:var(--wiz-space-1)"></span><small>4</small></div>
+              <div><span style="--size:var(--wiz-space-2)"></span><small>8</small></div>
+              <div><span style="--size:var(--wiz-space-3)"></span><small>12</small></div>
+              <div><span style="--size:var(--wiz-space-4)"></span><small>16</small></div>
+              <div><span style="--size:var(--wiz-space-5)"></span><small>20</small></div>
+              <div><span style="--size:var(--wiz-space-6)"></span><small>24</small></div>
+              <div><span style="--size:var(--wiz-space-7)"></span><small>32</small></div>
+              <div><span style="--size:var(--wiz-space-8)"></span><small>40</small></div>
+              <div><span style="--size:var(--wiz-space-9)"></span><small>48</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer><code>@batchrouter/designwiz</code><span>Shared with the Rust desktop theme</span></footer>
+    </main>
+  </div>
+</body>
+</html>
