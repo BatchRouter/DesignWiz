@@ -7,10 +7,10 @@ Try the patterns that make Wiz feel like one suite, then use the same styles in 
 **[Open the pattern gallery](https://batchrouter.github.io/DesignWiz/)** or add the web styles to a Node.js project.
 
 ```sh
-npm install https://github.com/BatchRouter/DesignWiz/releases/download/v0.2.0/batchrouter-designwiz-0.2.0.tgz
+npm install https://github.com/BatchRouter/DesignWiz/releases/download/v0.3.0/batchrouter-designwiz-0.3.0.tgz
 ```
 
-Then import `@batchrouter/designwiz/designwiz.css` through your bundler. [Offline gallery ZIP](https://github.com/BatchRouter/DesignWiz/releases/download/v0.2.0/DesignWiz-gallery-0.2.0.zip) · [SHA-256 manifest](https://github.com/BatchRouter/DesignWiz/releases/download/v0.2.0/SHA256SUMS).
+Then import `@batchrouter/designwiz/designwiz.css` through your bundler. [Offline gallery ZIP](https://github.com/BatchRouter/DesignWiz/releases/download/v0.3.0/DesignWiz-gallery-0.3.0.zip) · [SHA-256 manifest](https://github.com/BatchRouter/DesignWiz/releases/download/v0.3.0/SHA256SUMS).
 
 [Website](https://batchrouter.github.io/DesignWiz/) · [Downloads](https://github.com/BatchRouter/DesignWiz/releases) · [Docs](#use-the-stylesheet) · [Contribute](CONTRIBUTING.md)
 
