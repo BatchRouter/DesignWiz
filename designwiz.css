@@ -1,7 +1,18 @@
-/*! DesignWiz 0.3.0 | Apache-2.0 */
+/*! DesignWiz 0.3.1 | Apache-2.0 */
 /* Palette channels and blends match the companion Rust palette. */
 .wiz-chrome,
 .wiz-chrome[data-wiz-product="corewiz"] {
+  --wiz-chrome-bg: #111821;
+  --wiz-chrome-raised: #192532;
+  --wiz-chrome-line: #344658;
+  --wiz-chrome-muted: #b6c8d9;
+  --wiz-chrome-accent: #82c9ff;
+  --wiz-chrome-surface: #22313f;
+  --wiz-chrome-hover: #2e4356;
+  --wiz-chrome-active: #375269;
+}
+
+.wiz-chrome[data-wiz-product="shellwiz"] {
   --wiz-chrome-bg: #111821;
   --wiz-chrome-raised: #192532;
   --wiz-chrome-line: #344658;
@@ -23,7 +34,29 @@
   --wiz-chrome-active: #5d5638;
 }
 
+.wiz-chrome[data-wiz-product="keywiz"] {
+  --wiz-chrome-bg: #171916;
+  --wiz-chrome-raised: #242720;
+  --wiz-chrome-line: #494637;
+  --wiz-chrome-muted: #cecbb8;
+  --wiz-chrome-accent: #f7d56f;
+  --wiz-chrome-surface: #313228;
+  --wiz-chrome-hover: #494631;
+  --wiz-chrome-active: #5d5638;
+}
+
 .wiz-chrome[data-wiz-product="spacewiz"] {
+  --wiz-chrome-bg: #101818;
+  --wiz-chrome-raised: #172121;
+  --wiz-chrome-line: #2a3b35;
+  --wiz-chrome-muted: #a4b8af;
+  --wiz-chrome-accent: #78e7bb;
+  --wiz-chrome-surface: #1e2a28;
+  --wiz-chrome-hover: #29413a;
+  --wiz-chrome-active: #325448;
+}
+
+.wiz-chrome[data-wiz-product="filewiz"] {
   --wiz-chrome-bg: #101818;
   --wiz-chrome-raised: #172121;
   --wiz-chrome-line: #2a3b35;

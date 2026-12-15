@@ -10,7 +10,7 @@ function showPalette(key) {
   const product = productRadios.find((radio) => radio.value === (key || 'corewiz'));
   if (!product) return;
   product.checked = true;
-  document.documentElement.dataset.wizProduct = product.value;
+  document.querySelector('[data-palette-preview], html.wiz-chrome').dataset.wizProduct = product.value;
   activeProduct.textContent = product.labels[0].textContent.trim();
   settingsPalette.value = key;
 }
