@@ -53,21 +53,49 @@ test("hosted gallery only emits a consented, canonical page view", () => {
   rmSync(temp, {recursive: true, force: true});
 }
 
-const page = html.replace('</head>', `  <meta name="description" content="Download 19 Wiz icons, explore 14 desktop palettes and try searchable settings. Reuse DesignWiz styles and accessible controls in your own projects.">
+// Keep website navigation outside the interactive palette preview.
+const presentation = join(process.argv[2], 'presentation');
+const palettes = Object.keys(JSON.parse(read('tokens.json')).palettes);
+const suite = new URL('/', home).href;
+const source = 'https://github.com/BatchRouter/DesignWiz';
+const products = ['StartWiz', 'SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz', 'McpWiz', 'CoreWiz',
+  'DiskWiz', 'ApiWiz', 'GrepWiz', 'HashWiz', 'WatchWiz', 'BenchWiz', 'DocWiz',
+  'ShellWiz', 'FileWiz', 'KeyWiz', 'DesignWiz'];
+assert.deepEqual(products.slice(0, -1).map(name => name.toLowerCase()).sort(), [...palettes].sort());
+const links = products.map(name =>
+  `          <li><a href="${suite}${name}/"${name === 'DesignWiz' ? ' aria-current="page"' : ''}>${name}</a></li>`
+).join('\n');
+const values = {
+  product_key: 'corewiz', product_name: 'DesignWiz', home_href: './', main_id: 'patterns',
+  mark_href: 'marks/designwiz.svg', suite_href: suite, docs_href: suite + 'DocWiz/designwiz/',
+  source_href: source, action_href: '#marks', action_label: 'Get icons', product_links: links,
+  license_href: source + '/blob/main/LICENSE', sitemap_href: './sitemap.xml',
+};
+function template(name) {
+  return read(join(presentation, name + '.html')).replaceAll('\r\n', '\n').replace(/\$(\w+)/g, (_, key) => {
+    assert.ok(Object.hasOwn(values, key), 'Missing template value ' + key);
+    return values[key];
+  });
+}
+const page = html
+  .replace('<html lang="en" class="wiz-chrome" data-wiz-product="corewiz">', '<html lang="en">')
+  .replace('</head>', `  <meta name="description" content="Download 19 Wiz icons, explore ${palettes.length} desktop palettes and try searchable settings. Reuse DesignWiz styles and accessible controls in your own projects.">
   <link rel="canonical" href="${home}">
+  <link rel="stylesheet" href="wiz-shell.css">
+  <style>body { font: 1rem/1.5 var(--wiz-font); background: #111821; }</style>
   <link rel="stylesheet" href="wiz-analytics.css">
   <script defer src="wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>
-</head>`).replace('</header>', `  <nav class="suite-links" aria-label="Wiz resources">
-      <a href="/">Wiz tools</a>
-      <a href="#marks">Icons</a>
-      <a href="/DocWiz/designwiz/">Docs</a>
-      <a href="https://github.com/BatchRouter/DesignWiz">GitHub</a>
-      <a href="/StartWiz/#downloads">Downloads</a>
-    </nav>
-  </header>`).replace('<footer>', '<footer><a href="/">Wiz tools</a><a href="https://batchrouter.com/">Made by BatchRouter</a><a href="/DocWiz/privacy/">Privacy</a>');
+</head>`)
+  .replace(/<a class="skip-link"[\s\S]*?<\/header>/, template('header') +
+    '<div class="wiz-chrome" data-palette-preview data-wiz-product="corewiz">')
+  .replace('<main id="patterns">', '<main id="patterns" tabindex="-1">')
+  .replace(/      <footer>.*?<\/footer>\r?\n/, '')
+  .replace('</body>', '</div>\n' + template('footer').replace(/(<li><a href="\.\/sitemap\.xml">Sitemap<\/a><\/li>)/,
+    '$1\n          <li><a href="/DocWiz/privacy/">Privacy</a></li>') + '</body>');
 assert.equal(page.match(/data-measurement-id=/g)?.length, 1);
-assert.ok(page.includes('<footer><a href="/">Wiz tools</a>'));
-assert.ok(page.includes('Made by BatchRouter') && page.includes('href="/DocWiz/designwiz/"'));
+assert.ok(page.includes('wiz-chrome wiz-header') && page.includes('wiz-chrome wiz-footer'));
+assert.ok(page.includes('Made by') && page.includes('/DocWiz/designwiz/') && page.includes('/DocWiz/privacy/'));
+
 mkdirSync('_site/fonts', {recursive: true});
 mkdirSync('_site/marks', {recursive: true});
 const icons = [...html.matchAll(/<a href="(marks\/[a-z-]+\.svg)" download>/g)].map(match => match[1]);
@@ -76,16 +104,9 @@ for (const path of icons) copyFileSync(path, join('_site', path));
 for (const file of ['demo.js', 'designwiz.css', 'LICENSE', 'NOTICE', 'fonts/wiz-inter.ttf', 'fonts/Inter-LICENSE.txt', 'fonts/SOURCE.md']) {
   copyFileSync(file, join('_site', file));
 }
-writeFileSync('_site/demo.css', read('demo.css') + `
-footer, .masthead, .suite-links { flex-wrap: wrap; align-items: center; }
-.suite-links { display: flex; gap: 4px 16px; font-size: 13px; }
-.suite-links a { display: inline-flex; align-items: center; min-height: 34px; }
-.masthead .wiz-caption { margin-right: auto; }
-@media (max-width: 720px) {
-  .masthead { row-gap: 4px; }
-  .suite-links { width: 100%; gap: 2px 12px; }
-}
-`);
+copyFileSync('demo.css', '_site/demo.css');
+copyFileSync(join(presentation, 'wiz-shell.css'), '_site/wiz-shell.css');
+copyFileSync(join(presentation, 'fonts/wiz-inter.woff2'), '_site/wiz-inter.woff2');
 writeFileSync('_site/index.html', page);
 writeFileSync('_site/wiz-analytics.js', loader);
 writeFileSync('_site/wiz-analytics.css', shared('wiz-analytics.css'));

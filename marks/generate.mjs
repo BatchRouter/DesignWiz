@@ -4,9 +4,6 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const palettes = JSON.parse(readFileSync(new URL("../tokens.json", import.meta.url), "utf8")).palettes;
 const extraPalettes = {
   designwiz: ["11282a", "a6eee4"],
-  filewiz: ["101818", "78e7bb"],
-  keywiz: ["171916", "f7d56f"],
-  shellwiz: ["111821", "82c9ff"],
   "wiz-tools": ["171916", "f7d56f"],
 };
 
