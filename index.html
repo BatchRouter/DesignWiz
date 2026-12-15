@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>DesignWiz Pattern Library</title>
+  <link rel="icon" href="marks/designwiz.svg" type="image/svg+xml">
   <link rel="stylesheet" href="designwiz.css">
   <link rel="stylesheet" href="demo.css">
   <script defer src="demo.js"></script>
@@ -12,7 +13,7 @@
 <body>
   <a class="skip-link" href="#patterns">Skip to patterns</a>
   <header class="masthead">
-    <a class="wordmark" href="#top"><span class="mark" aria-hidden="true">W</span> DesignWiz</a>
+    <a class="wordmark" href="#top"><img width="34" height="34" src="marks/designwiz.svg" alt=""> DesignWiz</a>
     <p class="wiz-caption">Pattern library <span>v0.2.0</span></p>
   </header>
   <div class="page" id="top">
@@ -35,6 +36,7 @@
         <label class="palette"><input type="radio" name="palette" value="docwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#82c9ff"></i>DocWiz</span></label>
       </fieldset>
       <nav aria-label="On this page">
+        <a href="#marks">Product icons</a>
         <a href="#controls">Controls</a>
         <a href="#fields">Fields</a>
         <a href="#settings">Settings</a>
@@ -50,6 +52,42 @@
         </div>
         <div class="preview-colors" aria-label="Current palette">
           <span title="Accent"></span><span title="Active"></span><span title="Surface"></span><span title="Raised"></span>
+        </div>
+      </section>
+
+      <section class="pattern-section" id="marks" aria-labelledby="marks-title">
+        <h2 id="marks-title">Product icons</h2>
+        <div class="wiz-panel mark-library">
+          <div class="mark-controls">
+            <p>Choose an icon to download its SVG.</p>
+            <fieldset>
+              <legend class="visually-hidden">Preview size</legend>
+              <label><input type="radio" name="mark-size" value="16">16 px</label>
+              <label><input type="radio" name="mark-size" value="32">32 px</label>
+              <label><input type="radio" name="mark-size" value="48" checked>48 px</label>
+            </fieldset>
+          </div>
+          <ul class="mark-grid" role="list">
+            <li><a href="marks/apiwiz.svg" download><img src="marks/apiwiz.svg" width="48" height="48" alt=""><span>ApiWiz</span></a></li>
+            <li><a href="marks/benchwiz.svg" download><img src="marks/benchwiz.svg" width="48" height="48" alt=""><span>BenchWiz</span></a></li>
+            <li><a href="marks/copywiz.svg" download><img src="marks/copywiz.svg" width="48" height="48" alt=""><span>CopyWiz</span></a></li>
+            <li><a href="marks/corewiz.svg" download><img src="marks/corewiz.svg" width="48" height="48" alt=""><span>CoreWiz</span></a></li>
+            <li><a href="marks/designwiz.svg" download><img src="marks/designwiz.svg" width="48" height="48" alt=""><span>DesignWiz</span></a></li>
+            <li><a href="marks/diskwiz.svg" download><img src="marks/diskwiz.svg" width="48" height="48" alt=""><span>DiskWiz</span></a></li>
+            <li><a href="marks/docwiz.svg" download><img src="marks/docwiz.svg" width="48" height="48" alt=""><span>DocWiz</span></a></li>
+            <li><a href="marks/filewiz.svg" download><img src="marks/filewiz.svg" width="48" height="48" alt=""><span>FileWiz</span></a></li>
+            <li><a href="marks/grepwiz.svg" download><img src="marks/grepwiz.svg" width="48" height="48" alt=""><span>GrepWiz</span></a></li>
+            <li><a href="marks/hashwiz.svg" download><img src="marks/hashwiz.svg" width="48" height="48" alt=""><span>HashWiz</span></a></li>
+            <li><a href="marks/keywiz.svg" download><img src="marks/keywiz.svg" width="48" height="48" alt=""><span>KeyWiz</span></a></li>
+            <li><a href="marks/mcpwiz.svg" download><img src="marks/mcpwiz.svg" width="48" height="48" alt=""><span>McpWiz</span></a></li>
+            <li><a href="marks/searchwiz.svg" download><img src="marks/searchwiz.svg" width="48" height="48" alt=""><span>SearchWiz</span></a></li>
+            <li><a href="marks/shellwiz.svg" download><img src="marks/shellwiz.svg" width="48" height="48" alt=""><span>ShellWiz</span></a></li>
+            <li><a href="marks/spacewiz.svg" download><img src="marks/spacewiz.svg" width="48" height="48" alt=""><span>SpaceWiz</span></a></li>
+            <li><a href="marks/startwiz.svg" download><img src="marks/startwiz.svg" width="48" height="48" alt=""><span>StartWiz</span></a></li>
+            <li><a href="marks/watchwiz.svg" download><img src="marks/watchwiz.svg" width="48" height="48" alt=""><span>WatchWiz</span></a></li>
+            <li><a href="marks/zipwiz.svg" download><img src="marks/zipwiz.svg" width="48" height="48" alt=""><span>ZipWiz</span></a></li>
+            <li><a href="marks/wiz-tools.svg" download><img src="marks/wiz-tools.svg" width="48" height="48" alt=""><span>Wiz tools</span></a></li>
+          </ul>
         </div>
       </section>
 
