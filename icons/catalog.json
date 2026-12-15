@@ -400,6 +400,82 @@
     "group": "Files"
   },
   {
+    "id": "apiwiz",
+    "group": "Products"
+  },
+  {
+    "id": "benchwiz",
+    "group": "Products"
+  },
+  {
+    "id": "copywiz",
+    "group": "Products"
+  },
+  {
+    "id": "corewiz",
+    "group": "Products"
+  },
+  {
+    "id": "designwiz",
+    "group": "Products"
+  },
+  {
+    "id": "diskwiz",
+    "group": "Products"
+  },
+  {
+    "id": "docwiz",
+    "group": "Products"
+  },
+  {
+    "id": "filewiz",
+    "group": "Products"
+  },
+  {
+    "id": "grepwiz",
+    "group": "Products"
+  },
+  {
+    "id": "hashwiz",
+    "group": "Products"
+  },
+  {
+    "id": "keywiz",
+    "group": "Products"
+  },
+  {
+    "id": "mcpwiz",
+    "group": "Products"
+  },
+  {
+    "id": "searchwiz",
+    "group": "Products"
+  },
+  {
+    "id": "shellwiz",
+    "group": "Products"
+  },
+  {
+    "id": "spacewiz",
+    "group": "Products"
+  },
+  {
+    "id": "startwiz",
+    "group": "Products"
+  },
+  {
+    "id": "watchwiz",
+    "group": "Products"
+  },
+  {
+    "id": "wiz-tools",
+    "group": "Products"
+  },
+  {
+    "id": "zipwiz",
+    "group": "Products"
+  },
+  {
     "id": "computer",
     "group": "System"
   },

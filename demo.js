@@ -135,7 +135,7 @@ function initializeSunsetLibrary() {
   const icons = globalThis.wizIcons.map(({ id, group }) => ({
     id,
     group,
-    name: id.replaceAll('-', ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase()),
+    name: id.replaceAll('-', ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase()).replace(/wiz$/, 'Wiz'),
   }));
 
   function showIcons() {

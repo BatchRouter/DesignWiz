@@ -65,9 +65,11 @@ assert.ok(pkg.files.includes('designwiz.css'));
 assert.ok(pkg.files.includes('marks/*.svg'));
 const actualMarks = readdirSync(new URL('./marks/', import.meta.url)).filter(file => file.endsWith('.svg')).sort();
 const galleryMarks = [...html.matchAll(/<a href="marks\/([a-z-]+\.svg)" download>/g)].map(match => match[1]).sort();
-assert.equal(actualMarks.length, 19);
+const productFiles = [...Object.keys(tokens.palettes), 'designwiz', 'wiz-tools'].map(id => `${id}.svg`).sort();
+assert.deepEqual(actualMarks, productFiles);
 assert.deepEqual(galleryMarks, actualMarks);
 assert.ok(read('README.md').includes('src="marks/designwiz.svg"'));
+assert.match(html, /<link rel="icon" href="icons\/svg\/designwiz\.svg"/);
 
 const sunsetExports = ['icons/svg/*.svg', 'icons/catalog.json', 'icons/catalog.js'];
 for (const file of sunsetExports) {
@@ -75,12 +77,21 @@ for (const file of sunsetExports) {
   assert.ok(pkg.files.includes(file));
 }
 const sunsetCatalog = JSON.parse(read('icons/catalog.json'));
-const sunsetGroups = ['Apps', 'Files', 'System', 'Tools'];
+const sunsetGroups = ['Apps', 'Files', 'Products', 'System', 'Tools'];
 for (const { id, group } of sunsetCatalog) {
   assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   assert.ok(sunsetGroups.includes(group), `Unknown category for ${id}: ${group}`);
 }
 assert.deepEqual([...new Set(sunsetCatalog.map(({ group }) => group))].sort(), sunsetGroups);
+const galleryGroups = html.match(/<select[^>]+id="sunset-group">([\s\S]*?)<\/select>/)[1];
+assert.deepEqual([...galleryGroups.matchAll(/<option>([^<]+)<\/option>/g)].map(([, group]) => group), sunsetGroups);
+assert.deepEqual(sunsetCatalog.filter(({ group }) => group === 'Products').map(({ id }) => `${id}.svg`).sort(), productFiles);
+for (const file of productFiles) {
+  assert.deepEqual(readFileSync(new URL(`marks/${file}`, import.meta.url)),
+                   readFileSync(new URL(`icons/svg/${file}`, import.meta.url)), file);
+}
+assert.deepEqual(readFileSync(new URL('.github/wiz-mark.svg', import.meta.url)),
+                 readFileSync(new URL('icons/svg/designwiz.svg', import.meta.url)));
 const actualSunsetSvg = readdirSync(new URL('./icons/svg/', import.meta.url)).filter(file => file.endsWith('.svg')).sort();
 assert.deepEqual(sunsetCatalog.map(({ id }) => `${id}.svg`).sort(), actualSunsetSvg);
 const offlineCatalog = {};

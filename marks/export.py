@@ -26,11 +26,26 @@ def validate_png(path, size):
         assert decoded.getchannel("A").getextrema() == (0, 255)
 
 
+def save_ico(image, path, sizes):
+    dimensions = [(size, size) for size in sizes]
+    image.save(path, sizes=dimensions)
+    with Image.open(path) as decoded:
+        assert decoded.ico.sizes() == set(dimensions)
+        for size in dimensions:
+            frame = decoded.ico.getimage(size)
+            assert frame.size == size and frame.mode == "RGBA"
+            assert frame.getpixel((0, 0))[3] <= 4  # A few levels of Lanczos ringing at 16px.
+
+
 def save_exports(stem, image, output):
     web = output / "png" / f"{stem}.png"
     web.parent.mkdir(exist_ok=True, parents=True)
     image.resize((128, 128), Image.Resampling.LANCZOS).save(web, optimize=True)
     validate_png(web, 128)
+
+    ico = output / "ico" / f"{stem}.ico"
+    ico.parent.mkdir(exist_ok=True, parents=True)
+    save_ico(image, ico, ICO_STANDARD)
 
     native = output / "native"
     native.mkdir(exist_ok=True, parents=True)
@@ -46,27 +61,21 @@ def save_exports(stem, image, output):
         icns = native / f"{stem}.icns"
         image.resize((png_size, png_size), Image.Resampling.LANCZOS).save(png, optimize=True)
         validate_png(png, png_size)
-        sizes = [(size, size) for size in icon_sizes]
-        image.save(ico, sizes=sizes)
+        save_ico(image, ico, icon_sizes)
         image.save(icns)
-        with Image.open(ico) as decoded:
-            assert decoded.ico.sizes() == set(sizes)
-            for size in sizes:
-                frame = decoded.ico.getimage(size)
-                assert frame.size == size and frame.mode == "RGBA"
-                assert frame.getpixel((0, 0))[3] <= 4  # A few levels of Lanczos ringing at 16px.
         with Image.open(icns) as decoded:
             assert decoded.size == (RASTER, RASTER) and len(decoded.info["sizes"]) == 8
             decoded.load()
             assert decoded.mode == "RGBA" and decoded.getpixel((0, 0))[3] == 0
 
 
-def render(browser, output, sources=None):
+def rasterize(browser, sources=None):
+    """Yield the SVG stems and their 1024-pixel straight RGBA images."""
     marks = list(sources) if sources else sorted(MARKS.glob("*.svg"))
     assert marks, "Select at least one mark"
     with TemporaryDirectory(prefix="wiz-marks-") as directory:
         root = Path(directory)
-        # Render each tile at the same origin so batch and targeted exports match.
+        # Render each icon at the same origin so batch and targeted exports match.
         for mark in marks:
             html = root / f"{mark.stem}.html"
             png = root / f"{mark.stem}.png"
@@ -88,8 +97,15 @@ def render(browser, output, sources=None):
                 raise RuntimeError(result.stderr.decode(errors="replace"))
             with Image.open(png) as rendered:
                 assert rendered.mode == "RGBA" and rendered.size == (RASTER, RASTER)
-                save_exports(mark.stem, rendered, output)
-    return len(marks)
+                yield mark.stem, rendered.copy()
+
+
+def render(browser, output, sources=None):
+    count = 0
+    for stem, image in rasterize(browser, sources):
+        save_exports(stem, image, output)
+        count += 1
+    return count
 
 
 if __name__ == "__main__":
