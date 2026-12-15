@@ -7,10 +7,10 @@ Try the patterns that make Wiz feel like one suite, then use the same styles in 
 **[Open the pattern gallery](https://batchrouter.github.io/DesignWiz/)** or add the web styles to a Node.js project.
 
 ```sh
-npm install https://github.com/BatchRouter/DesignWiz/releases/download/v0.3.1/batchrouter-designwiz-0.3.1.tgz
+npm install https://github.com/BatchRouter/DesignWiz/releases/download/v0.4.0/batchrouter-designwiz-0.4.0.tgz
 ```
 
-Then import `@batchrouter/designwiz/designwiz.css` through your bundler. [Offline gallery ZIP](https://github.com/BatchRouter/DesignWiz/releases/download/v0.3.1/DesignWiz-gallery-0.3.1.zip) · [SHA-256 manifest](https://github.com/BatchRouter/DesignWiz/releases/download/v0.3.1/SHA256SUMS).
+Then import `@batchrouter/designwiz/designwiz.css` through your bundler. [Offline gallery ZIP](https://github.com/BatchRouter/DesignWiz/releases/download/v0.4.0/DesignWiz-gallery-0.4.0.zip) · [SHA-256 manifest](https://github.com/BatchRouter/DesignWiz/releases/download/v0.4.0/SHA256SUMS).
 
 [Website](https://batchrouter.github.io/DesignWiz/) · [Downloads](https://github.com/BatchRouter/DesignWiz/releases) · [Docs](#use-the-stylesheet) · [Contribute](CONTRIBUTING.md)
 
@@ -50,9 +50,15 @@ Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/
 - **Settings** use `wiz-settings`, `wiz-settings-layout`, `wiz-settings-sidebar`, `wiz-settings-nav`, `wiz-settings-page`, `wiz-settings-card` and `wiz-settings-row`. Use buttons with `aria-current="true"` for the active page and `aria-controls` referencing the corresponding panel. Supply the navigation and filter behavior in your app.
 - **Fonts** use an Inter-first system stack. The gallery includes a local [Inter subset](https://github.com/BatchRouter/DesignWiz/blob/main/fonts/SOURCE.md).
 
+## Wiz Sunset
+
+[Browse the collection](https://batchrouter.github.io/DesignWiz/#wiz-sunset) or [download the Windows icon pack](https://github.com/BatchRouter/DesignWiz/releases/download/v0.4.0/Wiz-Sunset-0.4.0.zip). It includes SVG originals and Windows ICO files at ten sizes from 16 to 256 pixels. Extract the pack to a permanent folder before choosing icons for shortcuts.
+
+Import an SVG from `@batchrouter/designwiz/icons/svg/notepad.svg` or use the [Rust crate and Windows identity map](icons/README.md). ShellWiz applies the artwork to recognized items within its own surfaces. Windows system resources stay unchanged.
+
 ## Use the product marks
 
-DesignWiz 0.3.1 ships 19 SVG marks. Browse them in the [gallery](https://batchrouter.github.io/DesignWiz/#marks), download a mark, or import it through your bundler.
+DesignWiz 0.4.0 ships 19 SVG marks. Browse them in the [gallery](https://batchrouter.github.io/DesignWiz/#marks), download a mark, or import it through your bundler.
 
 ```js
 import spaceWizIcon from "@batchrouter/designwiz/marks/spacewiz.svg";
@@ -79,8 +85,8 @@ npm pack --ignore-scripts --pack-destination dist
 python3 package-release.py --out dist --verify
 ```
 
-- `batchrouter-designwiz-0.3.1.tgz` contains the stylesheet, all 19 marks, this guide and the license notices.
-- `DesignWiz-gallery-0.3.1.zip` contains the gallery, styles, controls, 19 marks and local Inter font. Extract it and open `index.html`. The offline gallery has no analytics.
+- `batchrouter-designwiz-0.4.0.tgz` contains the stylesheet, all 19 marks, this guide and the license notices.
+- `DesignWiz-gallery-0.4.0.zip` contains the gallery, styles, controls, 19 marks and local Inter font. Extract it and open `index.html`. The offline gallery has no analytics.
 - `SHA256SUMS` records the verified artifact digests.
 
 ## License

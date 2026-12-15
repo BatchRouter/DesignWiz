@@ -8,13 +8,14 @@
   <link rel="icon" href="marks/designwiz.svg" type="image/svg+xml">
   <link rel="stylesheet" href="designwiz.css">
   <link rel="stylesheet" href="demo.css">
+  <script defer src="icons/catalog.js"></script>
   <script defer src="demo.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#patterns">Skip to patterns</a>
   <header class="masthead">
     <a class="wordmark" href="#top"><img width="34" height="34" src="marks/designwiz.svg" alt=""> DesignWiz</a>
-    <p class="wiz-caption">Pattern library <span>v0.3.1</span></p>
+    <p class="wiz-caption">Pattern library <span>v0.4.0</span></p>
   </header>
   <div class="page" id="top">
     <aside class="rail">
@@ -40,6 +41,7 @@
       </fieldset>
       <nav aria-label="On this page">
         <a href="#marks">Product icons</a>
+        <a href="#wiz-sunset">Wiz Sunset</a>
         <a href="#controls">Controls</a>
         <a href="#fields">Fields</a>
         <a href="#settings">Settings</a>
@@ -92,6 +94,38 @@
             <li><a href="marks/wiz-tools.svg" download><img src="marks/wiz-tools.svg" width="48" height="48" alt=""><span>Wiz tools</span></a></li>
           </ul>
         </div>
+      </section>
+
+      <section class="pattern-section" id="wiz-sunset" aria-labelledby="wiz-sunset-title">
+        <h2 id="wiz-sunset-title">Wiz Sunset</h2>
+        <p class="sunset-description">An icon family for Windows apps, files, system surfaces and tools.</p>
+        <details class="wiz-panel sunset-library" id="sunset-library">
+          <summary>Browse and download SVGs</summary>
+          <div class="sunset-content">
+            <div class="sunset-controls" id="sunset-controls" hidden>
+              <label>Search icons <input class="wiz-field" id="sunset-search" type="search" autocomplete="off"></label>
+              <label>Category
+                <select class="wiz-field" id="sunset-group">
+                  <option value="">All categories</option>
+                  <option>Apps</option>
+                  <option>Files</option>
+                  <option>System</option>
+                  <option>Tools</option>
+                </select>
+              </label>
+              <label>Preview background
+                <select class="wiz-field" id="sunset-theme">
+                  <option value="system">System</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+            </div>
+            <p class="sunset-status wiz-caption" id="sunset-status" role="status"></p>
+            <ul class="sunset-grid" id="sunset-grid" role="list" data-theme="system"></ul>
+            <noscript><p>Enable JavaScript to browse the icon previews.</p></noscript>
+          </div>
+        </details>
       </section>
 
       <section class="pattern-section" id="controls" aria-labelledby="controls-title">
