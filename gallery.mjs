@@ -62,7 +62,7 @@ const suite = new URL('/', home).href;
 const source = 'https://github.com/BatchRouter/DesignWiz';
 const products = ['StartWiz', 'SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz', 'McpWiz', 'CoreWiz',
   'DiskWiz', 'ApiWiz', 'GrepWiz', 'HashWiz', 'WatchWiz', 'BenchWiz', 'DocWiz',
-  'ShellWiz', 'FileWiz', 'KeyWiz', 'DesignWiz'];
+  'ShellWiz', 'FileWiz', 'KeyWiz', 'ExeWiz', 'DesignWiz'];
 assert.deepEqual(products.slice(0, -1).map(name => name.toLowerCase()).sort(), [...palettes].sort());
 const links = products.map(name =>
   `          <li><a href="${suite}${name}/"${name === 'DesignWiz' ? ' aria-current="page"' : ''}>${name}</a></li>`
@@ -102,7 +102,7 @@ mkdirSync('_site/fonts', {recursive: true});
 mkdirSync('_site/marks', {recursive: true});
 mkdirSync('_site/icons/svg', {recursive: true});
 const marks = [...html.matchAll(/<a href="(marks\/[a-z-]+\.svg)" download>/g)].map(match => match[1]);
-assert.equal(new Set(marks).size, 19);
+assert.equal(new Set(marks).size, 20);
 for (const path of [...marks, ...sunsetCatalog, ...sunsetIcons]) copyFileSync(path, join('_site', path));
 for (const file of ['demo.js', 'designwiz.css', 'LICENSE', 'NOTICE', 'fonts/wiz-inter.ttf', 'fonts/Inter-LICENSE.txt', 'fonts/SOURCE.md']) {
   copyFileSync(file, join('_site', file));
