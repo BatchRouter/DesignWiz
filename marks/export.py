@@ -11,7 +11,7 @@ from PIL import Image
 MARKS = Path(__file__).resolve().parent
 RASTER = 1024
 ICO_STANDARD = (16, 24, 32, 48, 64, 128, 256)
-RGBA_APPS = {"shellwiz", "filewiz", "keywiz", "apiwiz", "diskwiz"}
+RGBA_APPS = {"shellwiz", "filewiz", "keywiz", "apiwiz", "diskwiz", "exewiz"}
 NATIVE_ASSETS = {
     "spacewiz": (128, (16, 20, 24, 32, 40, 48, 64, 128, 256)),
     "searchwiz": (1024, ICO_STANDARD),
