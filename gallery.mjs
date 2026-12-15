@@ -79,6 +79,25 @@ function template(name) {
     return values[key];
   });
 }
+// The hosted gallery replaces the offline header with CoreWiz navigation.
+// Apply the same product artwork to the links after expanding the template.
+function galleryHeader() {
+  const icons = new Map([
+    ['Wiz tools', 'windows-tools'],
+    ['Docs', 'file-document'],
+    ['GitHub', 'file-code'],
+    [values.action_label, 'folder-downloads'],
+  ]);
+  const header = template('header').replace(/>([^<>]+)<\/a>/g, (original, label) => {
+    const icon = icons.get(label);
+    if (!icon) return original;
+    const svg = read(`icons/svg/${icon}.svg`).trim().replace('width="32" height="32"',
+      `width="18" height="18" data-wiz-nav-icon="${icon}" aria-hidden="true" focusable="false" style="flex:none;margin-inline-end:.375rem;vertical-align:middle"`);
+    return `>${svg}${label}</a>`;
+  });
+  for (const icon of icons.values()) assert.ok(header.includes(`data-wiz-nav-icon="${icon}"`), icon);
+  return header;
+}
 const page = html
   .replace('<html lang="en" class="wiz-chrome" data-wiz-product="corewiz">', '<html lang="en">')
   .replace('</head>', `  <meta name="description" content="Download Wiz product marks and browse Wiz Sunset icons for Windows. Explore ${palettes.length} desktop palettes and try searchable settings.">
@@ -88,13 +107,14 @@ const page = html
   <link rel="stylesheet" href="wiz-analytics.css">
   <script defer src="wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>
 </head>`)
-  .replace(/<a class="skip-link"[\s\S]*?<\/header>/, template('header') +
+  .replace(/<a class="skip-link"[\s\S]*?<\/header>/, galleryHeader() +
     '<div class="wiz-chrome" data-palette-preview data-wiz-product="corewiz">')
   .replace('<main id="patterns">', '<main id="patterns" tabindex="-1">')
   .replace(/      <footer>.*?<\/footer>\r?\n/, '')
   .replace('</body>', '</div>\n' + template('footer').replace(/(<li><a href="\.\/sitemap\.xml">Sitemap<\/a><\/li>)/,
     '$1\n          <li><a href="/DocWiz/privacy/">Privacy</a></li>') + '</body>');
 assert.equal(page.match(/data-measurement-id=/g)?.length, 1);
+assert.equal(page.match(/data-wiz-nav-icon=/g)?.length, 4);
 assert.ok(page.includes('wiz-chrome wiz-header') && page.includes('wiz-chrome wiz-footer'));
 assert.ok(page.includes('Made by') && page.includes('/DocWiz/designwiz/') && page.includes('/DocWiz/privacy/'));
 
