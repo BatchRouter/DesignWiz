@@ -69,7 +69,7 @@ const links = products.map(name =>
 ).join('\n');
 const values = {
   product_key: 'corewiz', product_name: 'DesignWiz', home_href: './', main_id: 'patterns',
-  mark_href: 'marks/designwiz.svg', suite_href: suite, docs_href: suite + 'DocWiz/designwiz/',
+  mark_href: 'icons/svg/designwiz.svg', suite_href: suite, docs_href: suite + 'DocWiz/designwiz/',
   source_href: source, action_href: '#marks', action_label: 'Get icons', product_links: links,
   license_href: source + '/blob/main/LICENSE', sitemap_href: './sitemap.xml',
 };

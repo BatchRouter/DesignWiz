@@ -1,17 +1,19 @@
-# Wiz Sunset
+<p align="center"><img src="svg/designwiz.svg" width="96" height="96" alt=""></p>
+<h1 align="center">Wiz Sunset</h1>
 
-Flat, multicolor artwork for application identities, file types, folders, devices and Windows tools. Use the existing Wiz product marks for Wiz apps and the shared outline icons for toolbar actions.
+Flat, multicolor artwork for Wiz products, Windows apps, file types, folders, devices and tools. Use the shared outline icons for toolbar actions.
 
 ## Rust
 
 ```toml
 [dependencies]
-wiz-icons = { git = "https://github.com/BatchRouter/DesignWiz.git", tag = "v0.4.0", features = ["raster"] }
+wiz-icons = { git = "https://github.com/BatchRouter/DesignWiz.git", tag = "v0.5.0", features = ["raster"] }
 ```
 
 ```rust
 use wiz_icons::{identity, render, svg};
-let id = identity::app("notepad.exe").unwrap();
+let id = identity::app("SpaceWiz.exe").unwrap();
+assert_eq!(id, "spacewiz");
 assert!(svg(id).is_some());
 let premultiplied_rgba = render(id, 32).unwrap();
 ```
