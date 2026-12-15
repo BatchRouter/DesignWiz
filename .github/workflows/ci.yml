@@ -31,3 +31,8 @@ jobs:
           node marks/generate.mjs --check
           node test.mjs .corewiz
           node gallery.mjs .corewiz
+      - name: Verify the offline gallery and npm package
+        run: |
+          python3 package-release.py --out dist
+          npm pack --ignore-scripts --pack-destination dist
+          python3 package-release.py --out dist --verify
