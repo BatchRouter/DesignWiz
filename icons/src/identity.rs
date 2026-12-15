@@ -275,6 +275,25 @@ aliases!(executable, EXECUTABLES;
     "accessibility" => ["utilman", "easeofaccessdialog"],
     "app" => ["appinstaller", "appwiz.cpl", "winget"],
     "widgets" => ["widgets"],
+    "apiwiz" => ["apiwiz"],
+    "benchwiz" => ["benchwiz"],
+    "copywiz" => ["copywiz", "cwz"],
+    "corewiz" => ["corewiz"],
+    "designwiz" => ["designwiz"],
+    "diskwiz" => ["diskwiz"],
+    "docwiz" => ["docwiz"],
+    "filewiz" => ["filewiz"],
+    "grepwiz" => ["grepwiz"],
+    "hashwiz" => ["hashwiz"],
+    "keywiz" => ["keywiz"],
+    "mcpwiz" => ["mcpwiz"],
+    "searchwiz" => ["searchwiz", "searchwiz-cli", "srw"],
+    "shellwiz" => ["shellwiz"],
+    "spacewiz" => ["spacewiz", "spacewiz-scan", "swz"],
+    "startwiz" => ["startwiz"],
+    "watchwiz" => ["watchwiz"],
+    "zipwiz" => ["zipwiz", "zipwiz-desktop", "zwz"],
+    "wiz-tools" => ["wiz-tools"],
 );
 
 aliases!(app_label, APP_LABELS;
@@ -380,6 +399,7 @@ aliases!(app_label, APP_LABELS;
     "notifications" => ["notification center", "windows notifications"],
     "app" => ["app installer", "windows package manager"],
     "widgets" => ["windows widgets"],
+    "wiz-tools" => ["wiz tools"],
 );
 
 /// Resolves a folder name or path. Ordinary directories use the folder icon.
@@ -562,6 +582,10 @@ mod tests {
             ("Microsoft.Windows.ControlPanel", "control-panel"),
             ("Microsoft.Office.WINWORD.EXE.15", "word"),
             (r"C:\Windows\System32\eventvwr.msc", "event-viewer"),
+            (r#" "C:\Program Files\Wiz\SpaceWiz.EXE" "#, "spacewiz"),
+            (r"C:\Wiz\zipwiz-desktop.exe", "zipwiz"),
+            ("SearchWiz.lnk", "searchwiz"),
+            ("Wiz Tools.lnk", "wiz-tools"),
         ] {
             assert_eq!(app(input), Some(expected), "{input}");
         }
@@ -574,6 +598,7 @@ mod tests {
             "My Calculator.lnk",
             "Camera.exe",
             "word.exe",
+            "custom-spacewiz.exe",
             "Microsoft.WindowsCalculator_xxxxx!App",
             r"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!OtherApp",
             r"shell:AppsFolder\UnrelatedPublisher.App_8wekyb3d8bbwe!App\explorer.exe",
