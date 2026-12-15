@@ -173,3 +173,74 @@ main > footer { display: flex; justify-content: space-between; gap: 12px; margin
 .settings-content p:last-child { margin-bottom: 0; }
 .settings-content .wiz-settings-row .wiz-field { min-width: min(100%, 160px); }
 .settings-option-group { margin: 0; padding: 0; border: 0; }
+
+.titlebar-preview {
+  container-type: inline-size;
+  background: var(--wiz-chrome-raised);
+  border: var(--wiz-border) solid var(--wiz-chrome-line);
+  border-radius: var(--wiz-radius);
+}
+.titlebar-preview .wiz-titlebar { border-radius: 7px 7px 0 0; }
+.titlebar-preview .wiz-titlebar-button--close { border-start-end-radius: 7px; }
+.titlebar-preview .wiz-titlebar-drag {
+  align-self: stretch;
+  min-inline-size: var(--wiz-space-2);
+  cursor: grab;
+}
+.titlebar-preview .wiz-titlebar-drag:active { cursor: grabbing; }
+.titlebar-menu { position: relative; }
+.titlebar-menu > .wiz-button { gap: var(--wiz-space-1); white-space: nowrap; }
+.titlebar-menu > .wiz-button[aria-expanded="true"] { background: var(--wiz-chrome-active); }
+.titlebar-menu > .wiz-button:focus-visible { outline-offset: -2px; }
+.titlebar-menu svg {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.titlebar-menu-panel {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + var(--wiz-space-1));
+  inset-inline-start: 0;
+  min-inline-size: max-content;
+  padding: var(--wiz-space-1);
+  background: var(--wiz-chrome-surface);
+  box-shadow: 0 6px 16px #0005;
+}
+.titlebar-menu-panel .wiz-button {
+  display: flex;
+  inline-size: 100%;
+  font-weight: 400;
+}
+.titlebar-status { margin: 0; padding: var(--wiz-space-2) var(--wiz-space-3); }
+
+@container (max-width: 490px) {
+  .titlebar-preview .wiz-titlebar { --wiz-titlebar-caption-width: 32px; }
+  .titlebar-preview .wiz-titlebar-menus { margin-inline-start: var(--wiz-space-2); }
+  .titlebar-menu > .wiz-button { justify-content: center; inline-size: 28px; padding: 0; }
+  .titlebar-menu > .wiz-button span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@container (max-width: 340px) {
+  .titlebar-preview .wiz-titlebar { --wiz-titlebar-caption-width: 28px; }
+  .titlebar-preview .wiz-titlebar-brand { gap: var(--wiz-space-1); padding-inline-start: 6px; }
+  .titlebar-preview .wiz-titlebar-menus { gap: 0; margin-inline-start: var(--wiz-space-1); }
+  .titlebar-preview .wiz-titlebar-menus::before { margin-inline-end: 2px; }
+  .titlebar-menu > .wiz-button { inline-size: 24px; }
+  .titlebar-preview .wiz-titlebar-button--settings { inline-size: 28px; }
+}
+
+@container (max-width: 275px) {
+  .titlebar-preview .wiz-titlebar-brand span { display: none; }
+}

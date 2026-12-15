@@ -40,6 +40,7 @@
       </fieldset>
       <nav aria-label="On this page">
         <a href="#marks">Product icons</a>
+        <a href="#titlebar">Desktop title bar</a>
         <a href="#controls">Controls</a>
         <a href="#fields">Fields</a>
         <a href="#settings">Settings</a>
@@ -91,6 +92,69 @@
             <li><a href="marks/zipwiz.svg" download><img src="marks/zipwiz.svg" width="48" height="48" alt=""><span>ZipWiz</span></a></li>
             <li><a href="marks/wiz-tools.svg" download><img src="marks/wiz-tools.svg" width="48" height="48" alt=""><span>Wiz tools</span></a></li>
           </ul>
+        </div>
+      </section>
+
+      <section class="pattern-section" id="titlebar" aria-labelledby="titlebar-title">
+        <h2 id="titlebar-title">Desktop title bar</h2>
+        <div class="titlebar-preview">
+          <div class="wiz-titlebar" role="group" aria-label="ZipWiz title bar">
+            <div class="wiz-titlebar-brand">
+              <img src="marks/zipwiz.svg" width="24" height="24" alt="">
+              <span>ZipWiz</span>
+            </div>
+            <div class="wiz-titlebar-menus" role="group" aria-label="Archive menus">
+              <div class="titlebar-menu">
+                <button class="wiz-button wiz-button--quiet" type="button" aria-expanded="false" aria-controls="titlebar-file" title="File">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l3 3h8v11z"/></svg>
+                  <span>File</span>
+                </button>
+                <div class="titlebar-menu-panel wiz-panel" id="titlebar-file" hidden>
+                  <button class="wiz-button wiz-button--quiet" type="button">Open archive…</button>
+                  <button class="wiz-button wiz-button--quiet" type="button">Create archive…</button>
+                </div>
+              </div>
+              <div class="titlebar-menu">
+                <button class="wiz-button wiz-button--quiet" type="button" aria-expanded="false" aria-controls="titlebar-manage" title="Manage">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14M8 4v4m8 2v4m-6 2v4"/></svg>
+                  <span>Manage</span>
+                </button>
+                <div class="titlebar-menu-panel wiz-panel" id="titlebar-manage" hidden>
+                  <button class="wiz-button wiz-button--quiet" type="button">Rename…</button>
+                  <button class="wiz-button wiz-button--quiet" type="button">Password…</button>
+                </div>
+              </div>
+              <div class="titlebar-menu">
+                <button class="wiz-button wiz-button--quiet" type="button" aria-expanded="false" aria-controls="titlebar-recent" title="Recent">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
+                  <span>Recent</span>
+                </button>
+                <div class="titlebar-menu-panel wiz-panel" id="titlebar-recent" hidden>
+                  <button class="wiz-button wiz-button--quiet" type="button">Example.zip</button>
+                </div>
+              </div>
+            </div>
+            <div class="wiz-titlebar-drag" aria-hidden="true"></div>
+            <div class="wiz-titlebar-controls" role="group" aria-label="Window controls">
+              <button class="wiz-titlebar-button wiz-titlebar-button--settings" type="button" data-window-action="settings" aria-label="Settings" title="Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="18.9 10.6, 21.5 11.3, 21.3 13.9, 18.7 14.2, 17.8 15.9, 19.2 18.2, 17.3 19.9, 15.2 18.2, 13.4 18.9, 12.7 21.5, 10.1 21.3, 9.8 18.7, 8.1 17.8, 5.8 19.2, 4.1 17.3, 5.8 15.2, 5.1 13.4, 2.5 12.7, 2.7 10.1, 5.3 9.8, 6.2 8.1, 4.8 5.8, 6.7 4.1, 8.8 5.8, 10.6 5.1, 11.3 2.5, 13.9 2.7, 14.2 5.3, 15.9 6.2, 18.2 4.8, 19.9 6.7, 18.2 8.8"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+              <button class="wiz-titlebar-button wiz-titlebar-button--caption" type="button" data-window-action="minimize" aria-label="Minimize" title="Minimize">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg>
+              </button>
+              <button class="wiz-titlebar-button wiz-titlebar-button--caption" type="button" data-window-action="maximize" aria-label="Maximize" title="Maximize">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5h9v9h-9z"/></svg>
+                <svg viewBox="0 0 12 12" aria-hidden="true" hidden><path d="M3.5 3.5v-2h7v7h-2m-7-5h7v7h-7z"/></svg>
+              </button>
+              <button class="wiz-titlebar-button wiz-titlebar-button--caption wiz-titlebar-button--close" type="button" data-window-action="close" aria-label="Close" title="Close">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1.5 1.5 9 9m0-9-9 9"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="titlebar-status wiz-caption wiz-muted" role="status">Drag the blank space or double-click it to toggle maximize. Window actions are simulated.</p>
         </div>
       </section>
 
