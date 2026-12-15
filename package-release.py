@@ -48,6 +48,14 @@ def gallery_bytes(name):
     data = path.read_bytes()
     if name != "fonts/wiz-inter.ttf":
         data = data.replace(b"\r\n", b"\n")
+    if name == "index.html":
+        # The web gallery links to the hosted manual. Keep the offline copy
+        # independent of network navigation and validate every remaining URL.
+        data, count = re.subn(
+            rb'<nav aria-label="Documentation"><a href="https://batchrouter\.github\.io/DocWiz/designwiz/" data-wiz-docs>.*?</a></nav>',
+            b"", data, flags=re.DOTALL,
+        )
+        check(count == 1, "Expected exactly one hosted DocWiz link")
     return data
 
 
