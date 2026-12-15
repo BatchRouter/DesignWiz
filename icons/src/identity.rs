@@ -282,6 +282,7 @@ aliases!(executable, EXECUTABLES;
     "designwiz" => ["designwiz"],
     "diskwiz" => ["diskwiz"],
     "docwiz" => ["docwiz"],
+    "exewiz" => ["exewiz", "ewiz"],
     "filewiz" => ["filewiz"],
     "grepwiz" => ["grepwiz"],
     "hashwiz" => ["hashwiz"],
@@ -584,6 +585,8 @@ mod tests {
             (r"C:\Windows\System32\eventvwr.msc", "event-viewer"),
             (r#" "C:\Program Files\Wiz\SpaceWiz.EXE" "#, "spacewiz"),
             (r"C:\Wiz\zipwiz-desktop.exe", "zipwiz"),
+            (r"C:\Wiz\ExeWiz.exe", "exewiz"),
+            ("ewiz.exe", "exewiz"),
             ("SearchWiz.lnk", "searchwiz"),
             ("Wiz Tools.lnk", "wiz-tools"),
         ] {

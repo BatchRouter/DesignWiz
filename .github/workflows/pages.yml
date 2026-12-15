@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: BatchRouter/CoreWiz
-          ref: f0d560a65992b2117b7525a9a88bfa2523e6e41b
+          ref: 644f46b7a3f4a6aa39bbd5dde27a706d24b1649c
           path: .corewiz
           persist-credentials: false
       - name: Stage gallery files
