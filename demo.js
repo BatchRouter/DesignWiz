@@ -115,3 +115,96 @@ settings.addEventListener('keydown', (event) => {
   updateSettings();
   if (event.target !== settingsSearch) selectedPage.button.focus();
 });
+
+const titlebar = document.querySelector('#titlebar .wiz-titlebar');
+const titlebarStatus = document.querySelector('#titlebar .titlebar-status');
+const maximizeButton = titlebar.querySelector('[data-window-action="maximize"]');
+const [maximizeIcon, restoreIcon] = maximizeButton.querySelectorAll('svg');
+const dragArea = titlebar.querySelector('.wiz-titlebar-drag');
+let openTitlebarMenu = null;
+let maximized = false;
+let dragStart = null;
+
+function showTitlebarMenu(button, expanded) {
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
+  panel.hidden = !expanded;
+  button.setAttribute('aria-expanded', String(expanded));
+  openTitlebarMenu = expanded ? button : null;
+}
+
+function togglePreviewMaximized() {
+  maximized = !maximized;
+  const action = maximized ? 'Restore' : 'Maximize';
+  maximizeButton.setAttribute('aria-label', action);
+  maximizeButton.title = action;
+  maximizeIcon.toggleAttribute('hidden', maximized);
+  restoreIcon.toggleAttribute('hidden', !maximized);
+  titlebarStatus.textContent = maximized ? 'Preview window maximized.' : 'Preview window restored.';
+}
+
+titlebar.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.hasAttribute('aria-expanded')) {
+    const expanded = button !== openTitlebarMenu;
+    if (openTitlebarMenu) showTitlebarMenu(openTitlebarMenu, false);
+    if (expanded) showTitlebarMenu(button, true);
+    return;
+  }
+  if (button.closest('.titlebar-menu-panel')) {
+    const trigger = openTitlebarMenu;
+    trigger.focus();
+    showTitlebarMenu(trigger, false);
+    titlebarStatus.textContent = `${button.textContent} selected in the preview.`;
+    return;
+  }
+  switch (button.dataset.windowAction) {
+    case 'settings':
+      settingsSearch.focus();
+      break;
+    case 'maximize':
+      togglePreviewMaximized();
+      break;
+    case 'minimize':
+      titlebarStatus.textContent = 'Minimize requested in the preview.';
+      break;
+    case 'close':
+      titlebarStatus.textContent = 'Close requested in the preview.';
+      break;
+  }
+});
+
+function dismissTitlebarMenu(event) {
+  if (openTitlebarMenu && !openTitlebarMenu.parentElement.contains(event.target)) {
+    showTitlebarMenu(openTitlebarMenu, false);
+  }
+}
+document.addEventListener('click', dismissTitlebarMenu);
+document.addEventListener('focusin', dismissTitlebarMenu);
+titlebar.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && openTitlebarMenu) {
+    event.preventDefault();
+    const trigger = openTitlebarMenu;
+    trigger.focus();
+    showTitlebarMenu(trigger, false);
+  }
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key === ',') {
+    event.preventDefault();
+    settingsSearch.focus();
+  }
+});
+
+dragArea.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  dragStart = { x: event.clientX, y: event.clientY };
+  dragArea.setPointerCapture(event.pointerId);
+});
+dragArea.addEventListener('pointerup', (event) => {
+  if (!event.isPrimary || !dragStart) return;
+  if (Math.hypot(event.clientX - dragStart.x, event.clientY - dragStart.y) >= 4) {
+    titlebarStatus.textContent = 'Window drag requested in the preview.';
+  }
+  dragStart = null;
+});
+dragArea.addEventListener('pointercancel', () => { dragStart = null; });
+dragArea.addEventListener('dblclick', togglePreviewMaximized);
