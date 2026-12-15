@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strict as assert } from 'node:assert';
 
@@ -56,10 +56,17 @@ assert.ok(demoCss.includes('url("fonts/wiz-inter.ttf")'));
 assert.equal(fileHash(readFileSync(new URL('fonts/wiz-inter.ttf', import.meta.url))), tokens.fontSha256);
 assert.ok(read('fonts/Inter-LICENSE.txt').includes('SIL OPEN FONT LICENSE'));
 assert.equal(pkg.name, '@batchrouter/designwiz');
-assert.equal(pkg.version, '0.2.0');
-assert.ok(html.includes('v' + pkg.version));
+assert.ok(html.includes('Pattern library <span>v' + pkg.version + '</span>'));
+assert.ok(css.startsWith('/*! DesignWiz ' + pkg.version + ' | Apache-2.0 */'));
 assert.equal(pkg.exports['.'], './designwiz.css');
+assert.equal(pkg.exports['./marks/*.svg'], './marks/*.svg');
 assert.ok(pkg.files.includes('designwiz.css'));
+assert.ok(pkg.files.includes('marks/*.svg'));
+const actualMarks = readdirSync(new URL('./marks/', import.meta.url)).filter(file => file.endsWith('.svg')).sort();
+const galleryMarks = [...html.matchAll(/<a href="marks\/([a-z-]+\.svg)" download>/g)].map(match => match[1]).sort();
+assert.equal(actualMarks.length, 19);
+assert.deepEqual(galleryMarks, actualMarks);
+assert.ok(read('README.md').includes('src="marks/designwiz.svg"'));
 
 const corewiz = process.argv[2];
 if (corewiz) {
