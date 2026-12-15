@@ -53,13 +53,21 @@ test("hosted gallery only emits a consented, canonical page view", () => {
   rmSync(temp, {recursive: true, force: true});
 }
 
-const page = html.replace('</head>', `  <meta name="description" content="Explore 14 Wiz palettes, accessible controls, typography and searchable settings. Try the interactive gallery and reuse the CSS in your own projects.">
+const page = html.replace('</head>', `  <meta name="description" content="Download 19 Wiz icons, explore 14 desktop palettes and try searchable settings. Reuse DesignWiz styles and accessible controls in your own projects.">
   <link rel="canonical" href="${home}">
   <link rel="stylesheet" href="wiz-analytics.css">
   <script defer src="wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>
-</head>`).replace('<footer>', '<footer><a href="/">Wiz tools</a>');
+</head>`).replace('</header>', `  <nav class="suite-links" aria-label="Wiz resources">
+      <a href="/">Wiz tools</a>
+      <a href="#marks">Icons</a>
+      <a href="/DocWiz/designwiz/">Docs</a>
+      <a href="https://github.com/BatchRouter/DesignWiz">GitHub</a>
+      <a href="/StartWiz/#downloads">Downloads</a>
+    </nav>
+  </header>`).replace('<footer>', '<footer><a href="/">Wiz tools</a><a href="https://batchrouter.com/">Made by BatchRouter</a><a href="/DocWiz/privacy/">Privacy</a>');
 assert.equal(page.match(/data-measurement-id=/g)?.length, 1);
 assert.ok(page.includes('<footer><a href="/">Wiz tools</a>'));
+assert.ok(page.includes('Made by BatchRouter') && page.includes('href="/DocWiz/designwiz/"'));
 mkdirSync('_site/fonts', {recursive: true});
 mkdirSync('_site/marks', {recursive: true});
 const icons = [...html.matchAll(/<a href="(marks\/[a-z-]+\.svg)" download>/g)].map(match => match[1]);
@@ -68,7 +76,16 @@ for (const path of icons) copyFileSync(path, join('_site', path));
 for (const file of ['demo.js', 'designwiz.css', 'LICENSE', 'NOTICE', 'fonts/wiz-inter.ttf', 'fonts/Inter-LICENSE.txt', 'fonts/SOURCE.md']) {
   copyFileSync(file, join('_site', file));
 }
-writeFileSync('_site/demo.css', read('demo.css') + '\nfooter { flex-wrap: wrap; align-items: center; }\n');
+writeFileSync('_site/demo.css', read('demo.css') + `
+footer, .masthead, .suite-links { flex-wrap: wrap; align-items: center; }
+.suite-links { display: flex; gap: 4px 16px; font-size: 13px; }
+.suite-links a { display: inline-flex; align-items: center; min-height: 34px; }
+.masthead .wiz-caption { margin-right: auto; }
+@media (max-width: 720px) {
+  .masthead { row-gap: 4px; }
+  .suite-links { width: 100%; gap: 2px 12px; }
+}
+`);
 writeFileSync('_site/index.html', page);
 writeFileSync('_site/wiz-analytics.js', loader);
 writeFileSync('_site/wiz-analytics.css', shared('wiz-analytics.css'));
