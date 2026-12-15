@@ -75,7 +75,11 @@ def verify_gallery(path):
 
 def verify_package(path):
     with tarfile.open(path, "r:gz") as archive:
-        check(sorted(archive.getnames()) == sorted(f"package/{name}" for name in PACKAGE),
+        expected = [f"package/{name}" for name in PACKAGE]
+        # Some npm versions automatically include a README from a matched subdirectory.
+        if "package/marks/README.md" in archive.getnames():
+            expected.append("package/marks/README.md")
+        check(sorted(archive.getnames()) == sorted(expected),
               "Unexpected npm package entries")
         for item in archive:
             check(item.isfile(), f"Unexpected npm entry type: {item.name}")
