@@ -115,3 +115,71 @@ settings.addEventListener('keydown', (event) => {
   updateSettings();
   if (event.target !== settingsSearch) selectedPage.button.focus();
 });
+
+const sunsetLibrary = document.querySelector('#sunset-library');
+
+function initializeSunsetLibrary() {
+  if (!sunsetLibrary.open) return;
+  sunsetLibrary.removeEventListener('toggle', initializeSunsetLibrary);
+
+  const status = document.querySelector('#sunset-status');
+  if (!globalThis.wizIcons?.length) {
+    status.textContent = 'The Wiz Sunset icon catalog could not be loaded.';
+    return;
+  }
+
+  const search = document.querySelector('#sunset-search');
+  const group = document.querySelector('#sunset-group');
+  const theme = document.querySelector('#sunset-theme');
+  const grid = document.querySelector('#sunset-grid');
+  const icons = globalThis.wizIcons.map(({ id, group }) => ({
+    id,
+    group,
+    name: id.replaceAll('-', ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase()),
+  }));
+
+  function showIcons() {
+    const words = search.value.trim().toLowerCase().split(/[\s-]+/).filter(Boolean);
+    const matches = icons.filter(icon => (!group.value || group.value === icon.group) && words.every(word => icon.id.includes(word)));
+    grid.replaceChildren(...matches.map(({ id, name }) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = `icons/svg/${id}.svg`;
+      link.download = `${id}.svg`;
+      link.setAttribute('aria-label', `Download ${name} SVG`);
+
+      const preview = document.createElement('span');
+      preview.className = 'sunset-preview';
+      const image = new Image(48, 48);
+      image.alt = '';
+      image.loading = 'lazy';
+      image.src = link.href;
+      preview.append(image);
+
+      const label = document.createElement('span');
+      label.className = 'sunset-icon-name';
+      label.textContent = name;
+      link.append(preview, label);
+      item.append(link);
+      return item;
+    }));
+
+    status.textContent = matches.length
+      ? `${matches.length} ${matches.length === 1 ? 'icon' : 'icons'}`
+      : 'No icons match your filters.';
+  }
+
+  function showBackground() {
+    grid.dataset.theme = theme.value;
+  }
+
+  document.querySelector('#sunset-controls').hidden = false;
+  search.addEventListener('input', showIcons);
+  group.addEventListener('change', showIcons);
+  theme.addEventListener('change', showBackground);
+  showBackground();
+  showIcons();
+}
+
+sunsetLibrary.addEventListener('toggle', initializeSunsetLibrary);
+initializeSunsetLibrary();

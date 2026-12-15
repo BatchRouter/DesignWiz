@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strict as assert } from 'node:assert';
+import { runInNewContext } from 'node:vm';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/^\uFEFF/, '');
 const css = read('designwiz.css');
@@ -67,6 +68,25 @@ const galleryMarks = [...html.matchAll(/<a href="marks\/([a-z-]+\.svg)" download
 assert.equal(actualMarks.length, 19);
 assert.deepEqual(galleryMarks, actualMarks);
 assert.ok(read('README.md').includes('src="marks/designwiz.svg"'));
+
+const sunsetExports = ['icons/svg/*.svg', 'icons/catalog.json', 'icons/catalog.js'];
+for (const file of sunsetExports) {
+  assert.equal(pkg.exports[`./${file}`], `./${file}`);
+  assert.ok(pkg.files.includes(file));
+}
+const sunsetCatalog = JSON.parse(read('icons/catalog.json'));
+const sunsetGroups = ['Apps', 'Files', 'System', 'Tools'];
+for (const { id, group } of sunsetCatalog) {
+  assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.ok(sunsetGroups.includes(group), `Unknown category for ${id}: ${group}`);
+}
+assert.deepEqual([...new Set(sunsetCatalog.map(({ group }) => group))].sort(), sunsetGroups);
+const actualSunsetSvg = readdirSync(new URL('./icons/svg/', import.meta.url)).filter(file => file.endsWith('.svg')).sort();
+assert.deepEqual(sunsetCatalog.map(({ id }) => `${id}.svg`).sort(), actualSunsetSvg);
+const offlineCatalog = {};
+runInNewContext(read('icons/catalog.js'), offlineCatalog);
+assert.deepEqual(JSON.parse(JSON.stringify(offlineCatalog.wizIcons)), sunsetCatalog);
+assert.match(html, /<script defer src="icons\/catalog\.js"><\/script>\s+<script defer src="demo\.js"><\/script>/);
 
 const corewiz = process.argv[2];
 if (corewiz) {
