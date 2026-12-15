@@ -61,6 +61,10 @@ const page = html.replace('</head>', `  <meta name="description" content="Explor
 assert.equal(page.match(/data-measurement-id=/g)?.length, 1);
 assert.ok(page.includes('<footer><a href="/">Wiz tools</a>'));
 mkdirSync('_site/fonts', {recursive: true});
+mkdirSync('_site/marks', {recursive: true});
+const icons = [...html.matchAll(/<a href="(marks\/[a-z-]+\.svg)" download>/g)].map(match => match[1]);
+assert.equal(new Set(icons).size, 19);
+for (const path of icons) copyFileSync(path, join('_site', path));
 for (const file of ['demo.js', 'designwiz.css', 'LICENSE', 'NOTICE', 'fonts/wiz-inter.ttf', 'fonts/Inter-LICENSE.txt', 'fonts/SOURCE.md']) {
   copyFileSync(file, join('_site', file));
 }

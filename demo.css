@@ -23,19 +23,18 @@ a:focus-visible { outline: 2px solid var(--wiz-chrome-accent); outline-offset: 3
   background: var(--wiz-chrome-raised);
 }
 .wordmark { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 650; text-decoration: none; }
-.mark {
-  display: grid;
-  place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
-  font-size: 23px;
-  font-style: italic;
-  font-weight: 800;
-  letter-spacing: -.08em;
-  color: var(--wiz-chrome-ink);
-  background: var(--wiz-chrome-accent);
-  border-radius: 8px;
-}
+.mark-library { padding: var(--wiz-space-4); }
+.mark-controls, .mark-controls fieldset, .mark-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.mark-controls { justify-content: space-between; margin-block-end: 14px; }
+.mark-controls p { margin: 0; color: var(--wiz-chrome-muted); }
+.mark-controls fieldset { border: 0; padding: 0; margin: 0; gap: 14px; }
+.mark-controls label { cursor: pointer; min-height: 32px; }
+.mark-controls input { margin: 0; accent-color: var(--wiz-chrome-accent); }
+.mark-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(94px, 100%), 1fr)); gap: 5px; list-style: none; margin: 0; padding: 0; }
+.mark-grid a { display: grid; grid-template-rows: 52px auto; place-items: center; gap: 5px; padding: 10px 0; font-size: 13px; font-weight: 560; color: inherit; text-decoration: none; border-radius: 9px; }
+.mark-grid a:is(:hover, :focus-visible) { background: var(--wiz-chrome-hover); text-decoration: underline; }
+.mark-library:has([value="16"]:checked) img { width: 16px; height: 16px; }
+.mark-library:has([value="32"]:checked) img { width: 32px; height: 32px; }
 .masthead p { margin: 0; color: var(--wiz-chrome-muted); }
 .masthead p span { margin-inline-start: 8px; color: var(--wiz-chrome-text); }
 .page {
