@@ -15,6 +15,8 @@ VERSION = RELEASE["version"]
 GALLERY_NAME = f"DesignWiz-gallery-{VERSION}.zip"
 PACKAGE_NAME = f"batchrouter-designwiz-{VERSION}.tgz"
 MARKS = [path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "marks").glob("*.svg"))]
+SUNSET_CATALOGS = ["icons/catalog.json", "icons/catalog.js"]
+SUNSET_ICONS = [path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "icons/svg").glob("*.svg"))]
 OFFLINE = [
     "LICENSE",
     "NOTICE",
@@ -26,8 +28,13 @@ OFFLINE = [
     "fonts/wiz-inter.ttf",
     "index.html",
     *MARKS,
+    *SUNSET_CATALOGS,
+    *SUNSET_ICONS,
 ]
-PACKAGE = ["LICENSE", "NOTICE", "README.md", "designwiz.css", "package.json", *MARKS]
+PACKAGE = [
+    "LICENSE", "NOTICE", "README.md", "designwiz.css", "package.json",
+    *MARKS, *SUNSET_CATALOGS, *SUNSET_ICONS,
+]
 
 
 def check(condition, message):
@@ -64,7 +71,7 @@ def verify_gallery(path):
         markup = archive.read("index.html").decode("utf-8")
         local_assets = set(re.findall(r'(?:src|href)="([^"#]+)"', markup))
         check(local_assets <= set(OFFLINE), f"Unavailable offline assets: {local_assets - set(OFFLINE)}")
-        for name in ("index.html", "demo.css", "demo.js", "designwiz.css"):
+        for name in ("index.html", "demo.css", "demo.js", "designwiz.css", "icons/catalog.js"):
             content = archive.read(name).lower()
             for tracker in (b"analytics", b"googletagmanager", b"data-measurement-id"):
                 check(tracker not in content, f"Unexpected analytics reference in {name}")
@@ -77,8 +84,10 @@ def verify_package(path):
     with tarfile.open(path, "r:gz") as archive:
         expected = [f"package/{name}" for name in PACKAGE]
         # Some npm versions automatically include a README from a matched subdirectory.
-        if "package/marks/README.md" in archive.getnames():
-            expected.append("package/marks/README.md")
+        for directory in ("marks", "icons"):
+            readme = f"package/{directory}/README.md"
+            if readme in archive.getnames():
+                expected.append(readme)
         check(sorted(archive.getnames()) == sorted(expected),
               "Unexpected npm package entries")
         for item in archive:
@@ -96,6 +105,9 @@ def main():
     gallery = options.out / GALLERY_NAME
     package = options.out / PACKAGE_NAME
     check(len(MARKS) == 19, "Expected 19 product marks")
+    catalog = json.loads((ROOT / "icons/catalog.json").read_text(encoding="utf-8"))
+    check(SUNSET_ICONS and SUNSET_ICONS == sorted(f"icons/svg/{entry['id']}.svg" for entry in catalog),
+          "Wiz Sunset SVGs do not match the catalog")
     if options.verify:
         verify_gallery(gallery)
         verify_package(package)
@@ -104,7 +116,7 @@ def main():
             for file in (gallery, package)
         )
         (options.out / "SHA256SUMS").write_bytes(receipt.encode("ascii"))
-        print(f"Verified the gallery and npm package with {len(MARKS)} marks in each")
+        print(f"Verified the gallery and npm package with {len(MARKS)} marks and {len(SUNSET_ICONS)} Wiz Sunset icons in each")
     else:
         options.out.mkdir(parents=True, exist_ok=True)
         build_gallery(gallery)

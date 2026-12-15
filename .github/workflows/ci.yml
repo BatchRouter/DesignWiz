@@ -29,6 +29,7 @@ jobs:
         run: |
           node --check demo.js
           node marks/generate.mjs --check
+          node icons/generate.mjs --check
           node test.mjs .corewiz
           node gallery.mjs .corewiz
       - name: Verify the offline gallery and npm package
@@ -36,3 +37,8 @@ jobs:
           python3 package-release.py --out dist
           npm pack --ignore-scripts --pack-destination dist
           python3 package-release.py --out dist --verify
+      - name: Test the Rust identity catalog and Windows icon export
+        run: |
+          cargo test --manifest-path icons/Cargo.toml --locked --release --features raster
+          python3 icons/pack.py
+          python3 icons/pack.py --verify

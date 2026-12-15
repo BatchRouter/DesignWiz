@@ -9,7 +9,9 @@ const home = 'https://batchrouter.github.io/DesignWiz/';
 const read = file => readFileSync(file, 'utf8');
 const shared = file => read(join(process.argv[2], 'presentation/analytics', file));
 const html = read('index.html');
-assert.doesNotMatch(html + read('demo.js') + read('designwiz.css'), /wiz-analytics|googletagmanager|G-6HKJ3SD5HG/);
+const sunsetCatalog = ['icons/catalog.json', 'icons/catalog.js'];
+const sunsetIcons = JSON.parse(read(sunsetCatalog[0])).map(({ id }) => `icons/svg/${id}.svg`);
+assert.doesNotMatch(html + read('demo.js') + read('designwiz.css') + read('icons/catalog.js'), /wiz-analytics|googletagmanager|G-6HKJ3SD5HG/);
 for (const workflow of ['ci', 'pages']) {
   assert.ok(read('.github/workflows/' + workflow + '.yml').includes('ref: ' + JSON.parse(read('tokens.json')).corewizRevision));
 }
@@ -79,7 +81,7 @@ function template(name) {
 }
 const page = html
   .replace('<html lang="en" class="wiz-chrome" data-wiz-product="corewiz">', '<html lang="en">')
-  .replace('</head>', `  <meta name="description" content="Download 19 Wiz icons, explore ${palettes.length} desktop palettes and try searchable settings. Reuse DesignWiz styles and accessible controls in your own projects.">
+  .replace('</head>', `  <meta name="description" content="Download Wiz product marks and browse Wiz Sunset icons for Windows. Explore ${palettes.length} desktop palettes and try searchable settings.">
   <link rel="canonical" href="${home}">
   <link rel="stylesheet" href="wiz-shell.css">
   <style>body { font: 1rem/1.5 var(--wiz-font); background: #111821; }</style>
@@ -98,9 +100,10 @@ assert.ok(page.includes('Made by') && page.includes('/DocWiz/designwiz/') && pag
 
 mkdirSync('_site/fonts', {recursive: true});
 mkdirSync('_site/marks', {recursive: true});
-const icons = [...html.matchAll(/<a href="(marks\/[a-z-]+\.svg)" download>/g)].map(match => match[1]);
-assert.equal(new Set(icons).size, 19);
-for (const path of icons) copyFileSync(path, join('_site', path));
+mkdirSync('_site/icons/svg', {recursive: true});
+const marks = [...html.matchAll(/<a href="(marks\/[a-z-]+\.svg)" download>/g)].map(match => match[1]);
+assert.equal(new Set(marks).size, 19);
+for (const path of [...marks, ...sunsetCatalog, ...sunsetIcons]) copyFileSync(path, join('_site', path));
 for (const file of ['demo.js', 'designwiz.css', 'LICENSE', 'NOTICE', 'fonts/wiz-inter.ttf', 'fonts/Inter-LICENSE.txt', 'fonts/SOURCE.md']) {
   copyFileSync(file, join('_site', file));
 }
