@@ -84,8 +84,10 @@ def verify_package(path):
     with tarfile.open(path, "r:gz") as archive:
         expected = [f"package/{name}" for name in PACKAGE]
         # Some npm versions automatically include a README from a matched subdirectory.
-        if "package/marks/README.md" in archive.getnames():
-            expected.append("package/marks/README.md")
+        for directory in ("marks", "icons"):
+            readme = f"package/{directory}/README.md"
+            if readme in archive.getnames():
+                expected.append(readme)
         check(sorted(archive.getnames()) == sorted(expected),
               "Unexpected npm package entries")
         for item in archive:
