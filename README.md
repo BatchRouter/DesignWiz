@@ -52,3 +52,8 @@ To make a local tarball, run `npm pack --ignore-scripts`. The resulting `batchro
 ## License
 
 DesignWiz is licensed under [Apache 2.0](LICENSE). The bundled Inter subset is licensed separately under the [SIL Open Font License 1.1](fonts/Inter-LICENSE.txt).
+
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and checks. Use [SECURITY.md](SECURITY.md) for private vulnerability reports.
