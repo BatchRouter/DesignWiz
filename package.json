@@ -1,18 +1,19 @@
 {
   "name": "@batchrouter/designwiz",
-  "version": "0.2.0",
-  "description": "Shared Wiz product palettes and accessible native HTML controls",
+  "version": "0.3.0",
+  "description": "Shared Wiz product marks, palettes and accessible native HTML controls",
   "license": "Apache-2.0",
   "repository": "https://github.com/BatchRouter/DesignWiz",
   "homepage": "https://github.com/BatchRouter/DesignWiz",
   "style": "./designwiz.css",
   "exports": {
     ".": "./designwiz.css",
-    "./designwiz.css": "./designwiz.css"
+    "./designwiz.css": "./designwiz.css",
+    "./marks/*.svg": "./marks/*.svg"
   },
   "sideEffects": ["*.css"],
-  "files": ["designwiz.css", "LICENSE", "NOTICE", "README.md"],
-  "scripts": { "test": "node test.mjs" },
+  "files": ["designwiz.css", "marks/*.svg", "LICENSE", "NOTICE", "README.md"],
+  "scripts": { "test": "node test.mjs && node marks/generate.mjs --check" },
   "engines": { "node": ">=20" },
   "keywords": ["design-system", "css", "wiz", "accessibility"]
 }
