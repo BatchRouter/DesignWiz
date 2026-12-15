@@ -1,6 +1,18 @@
-# DesignWiz
+<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> DesignWiz</h1>
 
-DesignWiz is the shared web design system and interactive pattern gallery for Wiz products. It provides 14 product palettes, layout and typography tokens, accessible native controls, and a Settings example. Built by [BatchRouter](https://batchrouter.com). Native Rust components live in [CoreWiz](https://github.com/BatchRouter/CoreWiz/tree/dev/crates/wiz-ui).
+Try the patterns that make Wiz feel like one suite, then use the same styles in your own project.
+
+## Install
+
+**[Open the pattern gallery](https://batchrouter.github.io/DesignWiz/)** or add the web styles to a Node.js project.
+
+```sh
+npm install https://github.com/BatchRouter/DesignWiz/releases/download/v0.2.0/batchrouter-designwiz-0.2.0.tgz
+```
+
+Then import `@batchrouter/designwiz/designwiz.css` through your bundler. [Offline gallery ZIP](https://github.com/BatchRouter/DesignWiz/releases/download/v0.2.0/DesignWiz-gallery-0.2.0.zip) · [SHA-256 manifest](https://github.com/BatchRouter/DesignWiz/releases/download/v0.2.0/SHA256SUMS).
+
+[Website](https://batchrouter.github.io/DesignWiz/) · [Downloads](https://github.com/BatchRouter/DesignWiz/releases) · [Docs](#use-the-stylesheet) · [Contribute](CONTRIBUTING.md)
 
 ## Quick start
 
@@ -15,6 +27,8 @@ Explore the [DesignWiz gallery](https://batchrouter.github.io/DesignWiz/) or vis
 Run `node gallery.mjs ../CoreWiz` for the Pages build. Keep the CoreWiz revision aligned in both workflows and `tokens.json`. Only the generated site includes the consent control. The local example and distributed stylesheet work offline without analytics.
 
 ## Use the stylesheet
+
+DesignWiz includes shared palettes, layout and typography tokens, accessible native controls, and a Settings example. Native Rust components live in [CoreWiz](https://github.com/BatchRouter/CoreWiz/tree/dev/crates/wiz-ui).
 
 Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/designwiz.css` through your bundler. Apply the theme class to an application container and choose a product key such as `spacewiz`. Omitting the key uses CoreWiz.
 
@@ -52,7 +66,6 @@ To make a local tarball, run `npm pack --ignore-scripts`. The resulting `batchro
 ## License
 
 DesignWiz is licensed under [Apache 2.0](LICENSE). The bundled Inter subset is licensed separately under the [SIL Open Font License 1.1](fonts/Inter-LICENSE.txt).
-
 
 ## Contributing
 

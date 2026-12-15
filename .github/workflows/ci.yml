@@ -28,5 +28,6 @@ jobs:
       - name: Check shared tokens, gallery and bundled Inter
         run: |
           node --check demo.js
+          node marks/generate.mjs --check
           node test.mjs .corewiz
           node gallery.mjs .corewiz
