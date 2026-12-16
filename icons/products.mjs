@@ -186,6 +186,17 @@ export default {
     p('m9.2 10.1 15-8.2a1.5 1.5 0 0 1 1.9.4L12.7 13l-3.4-.8a1.1 1.1 0 0 1-.1-2.1Z', 'sun') +
     p('m14.1 15.9 9.5-10.6-6.1 10.5-3 1.5a1 1 0 0 1-1.4-.8l-.4-3.5Z', 'amber'),
 
+  // A compact activity display with three live columns and a floating cursor.
+  taskwiz:
+    r(1, 3, 30, 25, 6, 'blue') +
+    r(1, 5, 30, 24, 6, 'night') +
+    r(4, 8, 24, 18, 3.5, 'ink') +
+    r(6, 16, 5, 8, 2, 'sky') +
+    r(13.5, 7, 5, 17, 2, 'mint') +
+    r(21, 12, 5, 12, 2, 'amber') +
+    p('M17 16.4a1.6 1.6 0 0 1 2.3-1.4l11 5.3a1.5 1.5 0 0 1-.2 2.8l-4 1.2-1.5 5a1.6 1.6 0 0 1-3 .1Z', 'night') +
+    p('m18.7 16.6 11 5.1-5 1.4-1.6 5Z', 'paper'),
+
   // A live watch shown as an eye with an event pulse across the pupil.
   watchwiz:
     p('M2 15c3.9-6 8.8-9.5 14-9.5S26.1 9 30 15a2 2 0 0 1 0 2c-3.9 6-8.8 9.5-14 9.5S5.9 23 2 17a2 2 0 0 1 0-2Z', 'blue') +

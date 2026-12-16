@@ -1,5 +1,165 @@
 [
   {
+    "id": "chatgpt",
+    "group": "Apps"
+  },
+  {
+    "id": "steam",
+    "group": "Apps"
+  },
+  {
+    "id": "chrome",
+    "group": "Apps"
+  },
+  {
+    "id": "discord",
+    "group": "Apps"
+  },
+  {
+    "id": "slack",
+    "group": "Apps"
+  },
+  {
+    "id": "claude",
+    "group": "Apps"
+  },
+  {
+    "id": "docker",
+    "group": "Apps"
+  },
+  {
+    "id": "github-desktop",
+    "group": "Apps"
+  },
+  {
+    "id": "github-copilot",
+    "group": "Apps"
+  },
+  {
+    "id": "git",
+    "group": "Apps"
+  },
+  {
+    "id": "tailscale",
+    "group": "Apps"
+  },
+  {
+    "id": "thunderbird",
+    "group": "Apps"
+  },
+  {
+    "id": "nvidia",
+    "group": "Apps"
+  },
+  {
+    "id": "winrar",
+    "group": "Apps"
+  },
+  {
+    "id": "qbittorrent",
+    "group": "Apps"
+  },
+  {
+    "id": "bambu-studio",
+    "group": "Apps"
+  },
+  {
+    "id": "orcaslicer",
+    "group": "Apps"
+  },
+  {
+    "id": "cpu-z",
+    "group": "Apps"
+  },
+  {
+    "id": "aida64",
+    "group": "Apps"
+  },
+  {
+    "id": "private-internet-access",
+    "group": "Apps"
+  },
+  {
+    "id": "lm-studio",
+    "group": "Apps"
+  },
+  {
+    "id": "python",
+    "group": "Apps"
+  },
+  {
+    "id": "ubuntu",
+    "group": "Apps"
+  },
+  {
+    "id": "chromium",
+    "group": "Apps"
+  },
+  {
+    "id": "firefox",
+    "group": "Apps"
+  },
+  {
+    "id": "brave",
+    "group": "Apps"
+  },
+  {
+    "id": "opera",
+    "group": "Apps"
+  },
+  {
+    "id": "vivaldi",
+    "group": "Apps"
+  },
+  {
+    "id": "spotify",
+    "group": "Apps"
+  },
+  {
+    "id": "vlc",
+    "group": "Apps"
+  },
+  {
+    "id": "zoom",
+    "group": "Apps"
+  },
+  {
+    "id": "telegram",
+    "group": "Apps"
+  },
+  {
+    "id": "adobe-acrobat",
+    "group": "Apps"
+  },
+  {
+    "id": "obs-studio",
+    "group": "Apps"
+  },
+  {
+    "id": "seven-zip",
+    "group": "Apps"
+  },
+  {
+    "id": "blender",
+    "group": "Apps"
+  },
+  {
+    "id": "notepad-plus-plus",
+    "group": "Apps"
+  },
+  {
+    "id": "libreoffice",
+    "group": "Apps"
+  },
+  {
+    "id": "epic-games",
+    "group": "Apps"
+  },
+  {
+    "id": "nordvpn",
+    "group": "Apps"
+  },
+  {
     "id": "explorer",
     "group": "Apps"
   },
@@ -465,6 +625,10 @@
   },
   {
     "id": "startwiz",
+    "group": "Products"
+  },
+  {
+    "id": "taskwiz",
     "group": "Products"
   },
   {
