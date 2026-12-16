@@ -1,6 +1,8 @@
 import { r, c, p, s, g, poly } from './draw.mjs';
+import Brands from './brands.mjs';
 
 export default {
+  ...Brands,
   explorer:
     p('M2 9a3 3 0 0 1 3-3h6l4 4h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z', 'orange') +
     p('M2 10h10l4 4h14l-2 11a4 4 0 0 1-4 3H5a3 3 0 0 1-3-3Z', 'amber') +
