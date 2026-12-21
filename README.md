@@ -105,7 +105,7 @@ python3 icons/pack.py --verify
 - `batchrouter-designwiz-0.6.0.tgz` contains the stylesheet, Wiz Sunset SVGs and catalogs, this guide and the license notices.
 - `DesignWiz-gallery-0.6.0.zip` contains the gallery, styles, controls, Wiz Sunset catalog and local Inter font. Extract it and open `index.html`.
 - `Wiz-Sunset-0.6.0.zip` contains SVG and ICO files for all Wiz Sunset designs, including the 21 product and suite marks.
-- `SHA256SUMS` records the verified digests for the gallery ZIP and npm package.
+- The local `SHA256SUMS` covers the gallery ZIP and npm package. The release workflow adds the icon pack and `DesignWiz-Setup.ewz` after verifying them. The EWZ opens the offline gallery.
 
 ## The Wiz family
 
