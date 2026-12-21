@@ -21,13 +21,15 @@ Open `index.html` from a checkout or extracted gallery ZIP in a browser. The gal
 
 The gallery's Settings picker and palette swatches update the same browser preview. **Use app palette** restores CoreWiz in that preview. On desktop, Wiz apps can follow the shared per-user ShellWiz palette and fall back to their own product palette. See the [CoreWiz design guide](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/design.md) for the persistence and Rust APIs.
 
-## Hosted gallery
+## Features
+
+### Hosted gallery
 
 Explore the [DesignWiz gallery](https://batchrouter.github.io/DesignWiz/) or visit the [Wiz directory](https://batchrouter.github.io/). The hosted page uses the shared optional analytics control from CoreWiz. A page view requires consent. The settings search, palette selections and form contents stay in the browser. See the [privacy notice](https://batchrouter.github.io/DocWiz/privacy/).
 
 Run `node gallery.mjs ../CoreWiz` for the Pages build. Keep the CoreWiz revision aligned in both workflows and `tokens.json`. Only the generated site includes the consent control. The local example and distributed stylesheet work offline without analytics.
 
-## Use the stylesheet
+### Use the stylesheet
 
 DesignWiz includes shared palettes, layout and typography tokens, accessible native controls, and a Settings example. Native Rust components live in [CoreWiz](https://github.com/BatchRouter/CoreWiz/tree/dev/crates/wiz-ui).
 
@@ -51,19 +53,19 @@ Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/
 - **Settings** use `wiz-settings`, `wiz-settings-layout`, `wiz-settings-sidebar`, `wiz-settings-nav`, `wiz-settings-page`, `wiz-settings-card` and `wiz-settings-row`. Use buttons with `aria-current="true"` for the active page and `aria-controls` referencing the corresponding panel. Supply the navigation and filter behavior in your app.
 - **Fonts** use an Inter-first system stack. The gallery includes a local [Inter subset](https://github.com/BatchRouter/DesignWiz/blob/main/fonts/SOURCE.md).
 
-## Wiz Sunset
+### Wiz Sunset
 
 [Browse the collection](https://batchrouter.github.io/DesignWiz/#wiz-sunset) or [download the Windows icon pack](https://github.com/BatchRouter/DesignWiz/releases/download/v0.6.0/Wiz-Sunset-0.6.0.zip). It includes SVG originals and Windows ICO files at ten sizes from 16 to 256 pixels. Extract the pack to a permanent folder before choosing icons for shortcuts.
 
 Import an SVG from `@batchrouter/designwiz/icons/svg/notepad.svg` or use the [Rust crate and Windows identity map](icons/README.md). ShellWiz applies the artwork to recognized items within its own surfaces. Windows system resources stay unchanged.
 
-### Match installed applications
+#### Match installed applications
 
 The Apps collection includes ChatGPT, Steam, Claude, Slack, Chrome, Discord, Docker, WinRAR and other desktop software. These independent designs retain familiar shapes and colors. Each logo identifies the corresponding application. Names and trademarks belong to their respective owners.
 
 ShellWiz checks Windows app identities, executable names and known shortcut labels locally. Unrecognized apps keep their native artwork when available. Choose native icons in ShellWiz settings to switch back. The downloadable pack includes a separate SVG and multi-size ICO for each design.
 
-## Use the product marks
+### Use the product marks
 
 The 21 Wiz product icons are part of Wiz Sunset. Download their SVGs from the [product gallery](https://batchrouter.github.io/DesignWiz/#marks) or import them through your bundler.
 
@@ -73,7 +75,13 @@ import spaceWizIcon from "@batchrouter/designwiz/icons/svg/spacewiz.svg";
 
 The `@batchrouter/designwiz/marks/spacewiz.svg` import provides the same SVG. Give the image an accessible name when it stands alone. Use empty alternative text when the adjacent product name identifies it. See the [product icon export guide](https://github.com/BatchRouter/DesignWiz/tree/main/marks) for native formats.
 
-## Development
+## Research and benchmarks
+
+[The comparison test](test.mjs) checks the web palette, control sizes and font against CoreWiz. Run it with both checkouts to catch differences between the gallery and installed apps. It measures design consistency, not rendering speed.
+
+## Build from source
+
+### Development
 
 Use Node.js 20 or newer. The test suite runs without installing dependencies.
 
@@ -99,10 +107,14 @@ python3 icons/pack.py --verify
 - `Wiz-Sunset-0.6.0.zip` contains SVG and ICO files for all Wiz Sunset designs, including the 21 product and suite marks.
 - `SHA256SUMS` records the verified digests for the gallery ZIP and npm package.
 
+## The Wiz family
+
+[Explore the other Wiz tools](https://batchrouter.github.io/) or [read the guides](https://batchrouter.github.io/DocWiz/).
+
 ## License
 
 DesignWiz is licensed under [Apache 2.0](LICENSE). The gallery's Inter subset is licensed under the [SIL Open Font License 1.1](https://github.com/BatchRouter/DesignWiz/blob/main/fonts/Inter-LICENSE.txt).
 
-## Contributing
+### Contributing
 
 See the [contribution guide](https://github.com/BatchRouter/DesignWiz/blob/main/CONTRIBUTING.md) for the branch and checks. Use the [security policy](https://github.com/BatchRouter/DesignWiz/blob/main/SECURITY.md) for private vulnerability reports.
