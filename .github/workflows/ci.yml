@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: BatchRouter/CoreWiz
-          ref: 644f46b7a3f4a6aa39bbd5dde27a706d24b1649c
+          ref: 6bab07ae9ed3986633e2f84419a5c9fdaf408e2d
           path: .corewiz
           persist-credentials: false
       - name: Check shared tokens, gallery and bundled Inter

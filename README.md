@@ -48,7 +48,7 @@ Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/
 ```
 
 - **Palettes** expose `--wiz-chrome-*` tokens. The base colors match CoreWiz and the interaction fills use the same blends.
-- **Controls** use `wiz-check`, `wiz-radio`, `wiz-switch`, `wiz-field` and `wiz-button`. Label each input. A switch is a checkbox with `role="switch"`. A mixed checkbox uses the native `indeterminate` DOM property.
+- **Controls** use `wiz-check`, `wiz-radio`, `wiz-switch`, `wiz-slider`, `wiz-field` and `wiz-button`. Label each input. A switch is a checkbox with `role="switch"`. A mixed checkbox uses the native `indeterminate` DOM property. A slider is a range input. Set `--wiz-slider-part` to the chosen part of its length, from 0 to 1, whenever its value changes.
 - **Layout and type** use `--wiz-space-1` through `--wiz-space-9`, `--wiz-type-*` and `--wiz-control-height`.
 - **Settings** use `wiz-settings`, `wiz-settings-layout`, `wiz-settings-sidebar`, `wiz-settings-nav`, `wiz-settings-page`, `wiz-settings-card` and `wiz-settings-row`. Use buttons with `aria-current="true"` for the active page and `aria-controls` referencing the corresponding panel. Supply the navigation and filter behavior in your app.
 - **Fonts** use an Inter-first system stack. The gallery includes a local [Inter subset](https://github.com/BatchRouter/DesignWiz/blob/main/fonts/SOURCE.md).

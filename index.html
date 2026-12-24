@@ -39,6 +39,7 @@
         <label class="palette"><input type="radio" name="palette" value="benchwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#9bdc91"></i>BenchWiz</span></label>
         <label class="palette"><input type="radio" name="palette" value="docwiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#82c9ff"></i>DocWiz</span></label>
         <label class="palette"><input type="radio" name="palette" value="exewiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#57dcca"></i>ExeWiz</span></label>
+        <label class="palette"><input type="radio" name="palette" value="storewiz"><span class="palette-name"><i aria-hidden="true" style="--swatch:#82c9ff"></i>StoreWiz</span></label>
       </fieldset>
       <nav aria-label="On this page">
         <a href="#marks">Product icons</a>
@@ -159,6 +160,14 @@
               <label class="wiz-choice"><input class="wiz-switch" role="switch" type="checkbox" checked>Show date</label>
               <label class="wiz-choice"><input class="wiz-switch" role="switch" type="checkbox">Show storage</label>
               <label class="wiz-choice"><input class="wiz-switch" role="switch" type="checkbox" disabled>Sync settings</label>
+            </div>
+          </fieldset>
+          <fieldset class="pattern">
+            <legend>Sliders</legend>
+            <div class="examples">
+              <label class="wiz-field-group">Volume<input class="wiz-slider" type="range" value="40" style="--wiz-slider-part:.4"></label>
+              <label class="wiz-field-group">Text size<input class="wiz-slider" type="range" min="80" max="200" step="10" value="100" style="--wiz-slider-part:.1667"></label>
+              <label class="wiz-field-group">Night light<input class="wiz-slider" type="range" value="60" style="--wiz-slider-part:.6" disabled></label>
             </div>
           </fieldset>
         </div>
