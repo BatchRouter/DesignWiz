@@ -65,7 +65,7 @@ assert.ok(pkg.files.includes('designwiz.css'));
 assert.ok(pkg.files.includes('marks/*.svg'));
 const actualMarks = readdirSync(new URL('./marks/', import.meta.url)).filter(file => file.endsWith('.svg')).sort();
 const galleryMarks = [...html.matchAll(/<a href="marks\/([a-z-]+\.svg)" download>/g)].map(match => match[1]).sort();
-const productFiles = [...Object.keys(tokens.palettes), 'designwiz', 'taskwiz', 'wiz-tools'].map(id => `${id}.svg`).sort();
+const productFiles = [...Object.keys(tokens.palettes), 'designwiz', 'storewiz', 'taskwiz', 'wiz-tools'].map(id => `${id}.svg`).sort();
 assert.deepEqual(actualMarks, productFiles);
 assert.deepEqual(galleryMarks, actualMarks);
 assert.ok(read('README.md').includes('src="marks/designwiz.svg"'));

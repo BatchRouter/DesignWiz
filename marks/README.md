@@ -1,7 +1,7 @@
 <p align="center"><img src="designwiz.svg" width="96" height="96" alt=""></p>
 <h1 align="center">Wiz product marks</h1>
 
-The 20 marks are the [Wiz Sunset](../icons/README.md) product icons. They use a 32-unit canvas, flat multicolor shapes, directional depth and a transparent background. Each SVG in `marks/` is identical to its counterpart in [`icons/svg/`](../icons/svg).
+The 22 marks are the [Wiz Sunset](../icons/README.md) product icons. They use a 32-unit canvas, flat multicolor shapes, directional depth and a transparent background. Each SVG in `marks/` is identical to its counterpart in [`icons/svg/`](../icons/svg).
 
 Use the SVG as an image for a README, favicon or product page. Set an accessible label when a graphic stands alone. Use empty alternative text when the adjacent product name already identifies it.
 
