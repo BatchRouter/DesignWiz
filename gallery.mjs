@@ -62,7 +62,7 @@ const suite = new URL('/', home).href;
 const source = 'https://github.com/BatchRouter/DesignWiz';
 const products = ['StartWiz', 'SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz', 'McpWiz', 'CoreWiz',
   'DiskWiz', 'ApiWiz', 'GrepWiz', 'HashWiz', 'WatchWiz', 'BenchWiz', 'DocWiz',
-  'ShellWiz', 'FileWiz', 'KeyWiz', 'ExeWiz', 'StoreWiz', 'DesignWiz'];
+  'ShellWiz', 'FileWiz', 'KeyWiz', 'ExeWiz', 'StoreWiz', 'TaskWiz', 'DesignWiz'];
 assert.deepEqual(products.slice(0, -1).map(name => name.toLowerCase()).sort(), [...palettes].sort());
 const links = products.map(name =>
   `          <li><a href="${suite}${name}/"${name === 'DesignWiz' ? ' aria-current="page"' : ''}>${name}</a></li>`

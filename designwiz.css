@@ -210,6 +210,17 @@
   --wiz-chrome-active: #375269;
 }
 
+.wiz-chrome[data-wiz-product="taskwiz"] {
+  --wiz-chrome-bg: #111821;
+  --wiz-chrome-raised: #192532;
+  --wiz-chrome-line: #344658;
+  --wiz-chrome-muted: #b6c8d9;
+  --wiz-chrome-accent: #82c9ff;
+  --wiz-chrome-surface: #22313f;
+  --wiz-chrome-hover: #2e4356;
+  --wiz-chrome-active: #375269;
+}
+
 .wiz-chrome {
   color-scheme: dark;
   --wiz-chrome-text: #f1f5f7;
