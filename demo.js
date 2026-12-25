@@ -34,6 +34,16 @@ allFolders.addEventListener('change', () => {
 });
 updateSelection();
 
+for (const slider of document.querySelectorAll('.wiz-slider')) {
+  const update = () => {
+    const [min, max] = [Number(slider.min || 0), Number(slider.max || 100)];
+    slider.style.setProperty('--wiz-slider-part', (slider.valueAsNumber - min) / (max - min));
+  };
+  slider.addEventListener('input', update);
+  // A browser may restore the value of the last visit.
+  addEventListener('pageshow', update);
+}
+
 const form = document.querySelector('#sample-form');
 const formStatus = document.querySelector('#form-status');
 form.addEventListener('submit', (event) => {

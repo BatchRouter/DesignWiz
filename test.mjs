@@ -43,6 +43,15 @@ assert.equal(px('type-body'), tokens.controls.body);
 assert.equal(px('type-caption'), tokens.controls.caption);
 assert.match(css, new RegExp('inline-size: ' + tokens.controls.mark + 'px;\\r?\\n  block-size: ' + tokens.controls.mark + 'px;'));
 assert.ok(css.includes('.wiz-switch { inline-size: ' + tokens.controls.switchWidth + 'px;'));
+const { sliderRail, sliderKnob } = tokens.controls;
+for (const part of ['-webkit-slider-runnable-track', '-moz-range-track']) {
+  assert.ok(css.includes('.wiz-slider::' + part + ' {\n  block-size: ' + sliderRail + 'px;'), part);
+}
+for (const part of ['-webkit-slider-thumb', '-moz-range-thumb']) {
+  const rule = css.split('.wiz-slider::' + part + ' {')[1].split('}')[0];
+  assert.ok(rule.includes('  block-size: ' + sliderKnob * 2 + 'px;'), part);
+}
+assert.equal(css.split('calc(' + sliderKnob + 'px + (100% - ' + sliderKnob * 2 + 'px) * var(--wiz-slider-part, 0))').length, 3);
 
 const paneIds = [...html.matchAll(/class="wiz-settings-page"[^>]+aria-controls="([^"]+)"/g)]
   .map((match) => match[1]);
@@ -65,7 +74,7 @@ assert.ok(pkg.files.includes('designwiz.css'));
 assert.ok(pkg.files.includes('marks/*.svg'));
 const actualMarks = readdirSync(new URL('./marks/', import.meta.url)).filter(file => file.endsWith('.svg')).sort();
 const galleryMarks = [...html.matchAll(/<a href="marks\/([a-z-]+\.svg)" download>/g)].map(match => match[1]).sort();
-const productFiles = [...Object.keys(tokens.palettes), 'designwiz', 'taskwiz', 'wiz-tools'].map(id => `${id}.svg`).sort();
+const productFiles = [...Object.keys(tokens.palettes), 'designwiz', 'wiz-tools'].map(id => `${id}.svg`).sort();
 assert.deepEqual(actualMarks, productFiles);
 assert.deepEqual(galleryMarks, actualMarks);
 assert.ok(read('README.md').includes('src="marks/designwiz.svg"'));
@@ -120,6 +129,11 @@ if (corewiz) {
     const selection = source('selection.rs');
     assert.equal(unit(selection, 'MARK_HEIGHT'), tokens.controls.mark);
     assert.equal(unit(selection, 'SWITCH_WIDTH'), tokens.controls.switchWidth);
+  }
+  if (existsSync(join(corewiz, 'crates/wiz-ui/src/slider.rs'))) {
+    const slider = source('slider.rs');
+    assert.equal(unit(slider, 'RAIL'), sliderRail);
+    assert.equal(unit(slider, 'KNOB'), sliderKnob);
   }
   console.log('Verified the CoreWiz palettes, font and available Rust metrics.');
 }
