@@ -221,6 +221,28 @@
   --wiz-chrome-active: #375269;
 }
 
+.wiz-chrome[data-wiz-product="bootwiz"] {
+  --wiz-chrome-bg: #1d1613;
+  --wiz-chrome-raised: #2a211c;
+  --wiz-chrome-line: #553b2f;
+  --wiz-chrome-muted: #d4bab0;
+  --wiz-chrome-accent: #ffa97e;
+  --wiz-chrome-surface: #392a23;
+  --wiz-chrome-hover: #51392e;
+  --wiz-chrome-active: #654637;
+}
+
+.wiz-chrome[data-wiz-product="sortwiz"] {
+  --wiz-chrome-bg: #0e1a20;
+  --wiz-chrome-raised: #13252a;
+  --wiz-chrome-line: #2e5056;
+  --wiz-chrome-muted: #b3cfd0;
+  --wiz-chrome-accent: #57dcca;
+  --wiz-chrome-surface: #1c3439;
+  --wiz-chrome-hover: #23484a;
+  --wiz-chrome-active: #295959;
+}
+
 .wiz-chrome {
   color-scheme: dark;
   --wiz-chrome-text: #f1f5f7;
