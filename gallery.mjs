@@ -62,9 +62,10 @@ const suite = new URL('/', home).href;
 const source = 'https://github.com/BatchRouter/DesignWiz';
 const products = ['StartWiz', 'SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz', 'McpWiz', 'CoreWiz',
   'DiskWiz', 'ApiWiz', 'GrepWiz', 'HashWiz', 'WatchWiz', 'BenchWiz', 'DocWiz',
-  'ShellWiz', 'FileWiz', 'KeyWiz', 'ExeWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'SortWiz', 'DesignWiz'];
+  'ShellWiz', 'FileWiz', 'KeyWiz', 'ExeWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'SortWiz', 'LoginWiz', 'DesignWiz'];
 assert.deepEqual(products.slice(0, -1).map(name => name.toLowerCase()).sort(), [...palettes].sort());
-const links = products.map(name =>
+// LoginWiz has no page of its own yet.
+const links = products.filter(name => name !== 'LoginWiz').map(name =>
   `          <li><a href="${suite}${name}/"${name === 'DesignWiz' ? ' aria-current="page"' : ''}>${name}</a></li>`
 ).join('\n');
 const values = {
@@ -122,7 +123,7 @@ mkdirSync('_site/fonts', {recursive: true});
 mkdirSync('_site/marks', {recursive: true});
 mkdirSync('_site/icons/svg', {recursive: true});
 const marks = [...html.matchAll(/<a href="(marks\/[a-z-]+\.svg)" download>/g)].map(match => match[1]);
-assert.equal(new Set(marks).size, 24);
+assert.equal(new Set(marks).size, 25);
 for (const path of [...marks, ...sunsetCatalog, ...sunsetIcons]) copyFileSync(path, join('_site', path));
 for (const file of ['demo.js', 'designwiz.css', 'LICENSE', 'NOTICE', 'fonts/wiz-inter.ttf', 'fonts/Inter-LICENSE.txt', 'fonts/SOURCE.md']) {
   copyFileSync(file, join('_site', file));
