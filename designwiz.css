@@ -199,6 +199,28 @@
   --wiz-chrome-active: #295959;
 }
 
+.wiz-chrome[data-wiz-product="storewiz"] {
+  --wiz-chrome-bg: #111821;
+  --wiz-chrome-raised: #192532;
+  --wiz-chrome-line: #344658;
+  --wiz-chrome-muted: #b6c8d9;
+  --wiz-chrome-accent: #82c9ff;
+  --wiz-chrome-surface: #22313f;
+  --wiz-chrome-hover: #2e4356;
+  --wiz-chrome-active: #375269;
+}
+
+.wiz-chrome[data-wiz-product="taskwiz"] {
+  --wiz-chrome-bg: #111821;
+  --wiz-chrome-raised: #192532;
+  --wiz-chrome-line: #344658;
+  --wiz-chrome-muted: #b6c8d9;
+  --wiz-chrome-accent: #82c9ff;
+  --wiz-chrome-surface: #22313f;
+  --wiz-chrome-hover: #2e4356;
+  --wiz-chrome-active: #375269;
+}
+
 .wiz-chrome {
   color-scheme: dark;
   --wiz-chrome-text: #f1f5f7;
@@ -353,19 +375,72 @@ select.wiz-field, textarea.wiz-field { padding-block: var(--wiz-space-1); }
 .wiz-switch:checked { place-content: center end; }
 .wiz-switch:checked::before { background: currentColor; }
 
+/* The whole length always shows. --wiz-slider-part, from 0 to 1, colours the chosen part. */
+.wiz-slider {
+  --wiz-slider-track: color-mix(in srgb, var(--wiz-chrome-line), var(--wiz-chrome-muted) 45%);
+  --wiz-slider-fill: linear-gradient(var(--wiz-chrome-accent) 0 0) 0 / calc(8px + (100% - 16px) * var(--wiz-slider-part, 0)) 100% no-repeat;
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 220px;
+  max-inline-size: 100%;
+  block-size: var(--wiz-control-height);
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.wiz-slider:dir(rtl) {
+  --wiz-slider-fill: linear-gradient(var(--wiz-chrome-accent) 0 0) 100% / calc(8px + (100% - 16px) * var(--wiz-slider-part, 0)) 100% no-repeat;
+}
+.wiz-slider::-webkit-slider-runnable-track {
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--wiz-slider-fill), var(--wiz-slider-track);
+}
+.wiz-slider::-moz-range-track {
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--wiz-slider-fill), var(--wiz-slider-track);
+}
+/* The ring keeps the knob apart from the track. */
+.wiz-slider::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wiz-chrome-text);
+  box-shadow: 0 0 0 1.5px var(--wiz-chrome-bg);
+}
+.wiz-slider::-moz-range-thumb {
+  inline-size: 16px;
+  block-size: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wiz-chrome-text);
+  box-shadow: 0 0 0 1.5px var(--wiz-chrome-bg);
+}
+.wiz-slider:is(:hover, :focus-visible):not(:disabled)::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1.5px var(--wiz-chrome-bg), 0 0 0 5px color-mix(in srgb, var(--wiz-chrome-accent), transparent 64%);
+}
+.wiz-slider:is(:hover, :focus-visible):not(:disabled)::-moz-range-thumb {
+  box-shadow: 0 0 0 1.5px var(--wiz-chrome-bg), 0 0 0 5px color-mix(in srgb, var(--wiz-chrome-accent), transparent 64%);
+}
+
 .wiz-choice:hover input:not(:disabled) { border-color: var(--wiz-chrome-accent); }
 .wiz-button:is(:disabled, [aria-disabled="true"]), .wiz-field:disabled,
-:is(.wiz-check, .wiz-radio, .wiz-switch):disabled { opacity: .48; cursor: default; }
+:is(.wiz-check, .wiz-radio, .wiz-switch, .wiz-slider):disabled { opacity: .48; cursor: default; }
 
-:is(.wiz-button, .wiz-field, .wiz-check, .wiz-radio, .wiz-switch):focus-visible {
+:is(.wiz-button, .wiz-field, .wiz-check, .wiz-radio, .wiz-switch, .wiz-slider):focus-visible {
   outline: 2px solid var(--wiz-chrome-accent);
   outline-offset: 3px;
 }
 
 @media (forced-colors: active) {
   :is(.wiz-check, .wiz-radio, .wiz-switch) { appearance: auto; display: inline-block; }
+  .wiz-slider { appearance: auto; }
   :is(.wiz-check, .wiz-radio, .wiz-switch)::before { content: none; }
-  :is(.wiz-button, .wiz-field, .wiz-check, .wiz-radio, .wiz-switch):focus-visible { outline-color: Highlight; }
+  :is(.wiz-button, .wiz-field, .wiz-check, .wiz-radio, .wiz-switch, .wiz-slider):focus-visible { outline-color: Highlight; }
   .wiz-button--quiet { border-color: ButtonText; }
 }
 

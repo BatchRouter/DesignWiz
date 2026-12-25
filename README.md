@@ -48,7 +48,7 @@ Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/
 ```
 
 - **Palettes** expose `--wiz-chrome-*` tokens. The base colors match CoreWiz and the interaction fills use the same blends.
-- **Controls** use `wiz-check`, `wiz-radio`, `wiz-switch`, `wiz-field` and `wiz-button`. Label each input. A switch is a checkbox with `role="switch"`. A mixed checkbox uses the native `indeterminate` DOM property.
+- **Controls** use `wiz-check`, `wiz-radio`, `wiz-switch`, `wiz-slider`, `wiz-field` and `wiz-button`. Label each input. A switch is a checkbox with `role="switch"`. A mixed checkbox uses the native `indeterminate` DOM property. A slider is a range input. Set `--wiz-slider-part` to the chosen part of its length, from 0 to 1, whenever its value changes.
 - **Layout and type** use `--wiz-space-1` through `--wiz-space-9`, `--wiz-type-*` and `--wiz-control-height`.
 - **Settings** use `wiz-settings`, `wiz-settings-layout`, `wiz-settings-sidebar`, `wiz-settings-nav`, `wiz-settings-page`, `wiz-settings-card` and `wiz-settings-row`. Use buttons with `aria-current="true"` for the active page and `aria-controls` referencing the corresponding panel. Supply the navigation and filter behavior in your app.
 - **Fonts** use an Inter-first system stack. The gallery includes a local [Inter subset](https://github.com/BatchRouter/DesignWiz/blob/main/fonts/SOURCE.md).
@@ -67,7 +67,7 @@ ShellWiz checks Windows app identities, executable names and known shortcut labe
 
 ### Use the product marks
 
-The 21 Wiz product icons are part of Wiz Sunset. Download their SVGs from the [product gallery](https://batchrouter.github.io/DesignWiz/#marks) or import them through your bundler.
+The 22 Wiz product icons are part of Wiz Sunset. Download their SVGs from the [product gallery](https://batchrouter.github.io/DesignWiz/#marks) or import them through your bundler.
 
 ```js
 import spaceWizIcon from "@batchrouter/designwiz/icons/svg/spacewiz.svg";
@@ -104,7 +104,7 @@ python3 icons/pack.py --verify
 
 - `batchrouter-designwiz-0.6.0.tgz` contains the stylesheet, Wiz Sunset SVGs and catalogs, this guide and the license notices.
 - `DesignWiz-gallery-0.6.0.zip` contains the gallery, styles, controls, Wiz Sunset catalog and local Inter font. Extract it and open `index.html`.
-- `Wiz-Sunset-0.6.0.zip` contains SVG and ICO files for all Wiz Sunset designs, including the 21 product and suite marks.
+- `Wiz-Sunset-0.6.0.zip` contains SVG and ICO files for all Wiz Sunset designs, including the 22 product and suite marks.
 - The local `SHA256SUMS` covers the gallery ZIP and npm package. The release workflow adds the icon pack and `DesignWiz-Setup.ewz` after verifying them. The EWZ opens the offline gallery.
 
 ## The Wiz family
