@@ -8,10 +8,10 @@
 **[Open the pattern gallery](https://batchrouter.github.io/DesignWiz/)** or add the web styles to a Node.js project.
 
 ```sh
-npm install https://github.com/BatchRouter/DesignWiz/releases/download/v0.6.0/batchrouter-designwiz-0.6.0.tgz
+npm install https://github.com/BatchRouter/DesignWiz/releases/download/v0.7.0/batchrouter-designwiz-0.7.0.tgz
 ```
 
-Then import `@batchrouter/designwiz/designwiz.css` through your bundler. [Offline gallery ZIP](https://github.com/BatchRouter/DesignWiz/releases/download/v0.6.0/DesignWiz-gallery-0.6.0.zip) · [SHA-256 manifest](https://github.com/BatchRouter/DesignWiz/releases/download/v0.6.0/SHA256SUMS).
+Then import `@batchrouter/designwiz/designwiz.css` through your bundler. [Offline gallery ZIP](https://github.com/BatchRouter/DesignWiz/releases/download/v0.7.0/DesignWiz-gallery-0.7.0.zip) · [SHA-256 manifest](https://github.com/BatchRouter/DesignWiz/releases/download/v0.7.0/SHA256SUMS).
 
 [Website](https://batchrouter.github.io/DesignWiz/) · [Downloads](https://github.com/BatchRouter/DesignWiz/releases) · [Docs](#use-the-stylesheet) · [Contribute](CONTRIBUTING.md)
 
@@ -55,7 +55,7 @@ Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/
 
 ### Wiz Sunset
 
-[Browse the collection](https://batchrouter.github.io/DesignWiz/#wiz-sunset) or [download the Windows icon pack](https://github.com/BatchRouter/DesignWiz/releases/download/v0.6.0/Wiz-Sunset-0.6.0.zip). It includes SVG originals and Windows ICO files at ten sizes from 16 to 256 pixels. Extract the pack to a permanent folder before choosing icons for shortcuts.
+[Browse the collection](https://batchrouter.github.io/DesignWiz/#wiz-sunset) or [download the Windows icon pack](https://github.com/BatchRouter/DesignWiz/releases/download/v0.7.0/Wiz-Sunset-0.7.0.zip). It includes SVG originals and Windows ICO files at ten sizes from 16 to 256 pixels. Extract the pack to a permanent folder before choosing icons for shortcuts.
 
 Import an SVG from `@batchrouter/designwiz/icons/svg/notepad.svg` or use the [Rust crate and Windows identity map](icons/README.md). ShellWiz applies the artwork to recognized items within its own surfaces. Windows system resources stay unchanged.
 
@@ -102,9 +102,9 @@ python3 icons/pack.py
 python3 icons/pack.py --verify
 ```
 
-- `batchrouter-designwiz-0.6.0.tgz` contains the stylesheet, Wiz Sunset SVGs and catalogs, this guide and the license notices.
-- `DesignWiz-gallery-0.6.0.zip` contains the gallery, styles, controls, Wiz Sunset catalog and local Inter font. Extract it and open `index.html`.
-- `Wiz-Sunset-0.6.0.zip` contains SVG and ICO files for all Wiz Sunset designs, including the 24 product and suite marks.
+- `batchrouter-designwiz-0.7.0.tgz` contains the stylesheet, Wiz Sunset SVGs and catalogs, this guide and the license notices.
+- `DesignWiz-gallery-0.7.0.zip` contains the gallery, styles, controls, Wiz Sunset catalog and local Inter font. Extract it and open `index.html`.
+- `Wiz-Sunset-0.7.0.zip` contains SVG and ICO files for all Wiz Sunset designs, including the 24 product and suite marks.
 - The local `SHA256SUMS` covers the gallery ZIP and npm package. The release workflow adds the icon pack and `DesignWiz-Setup.ewz` after verifying them. The EWZ opens the offline gallery.
 
 ## The Wiz family
