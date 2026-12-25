@@ -568,6 +568,10 @@
     "group": "Products"
   },
   {
+    "id": "bootwiz",
+    "group": "Products"
+  },
+  {
     "id": "copywiz",
     "group": "Products"
   },
@@ -617,6 +621,10 @@
   },
   {
     "id": "shellwiz",
+    "group": "Products"
+  },
+  {
+    "id": "sortwiz",
     "group": "Products"
   },
   {

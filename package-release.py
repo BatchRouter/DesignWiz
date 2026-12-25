@@ -112,7 +112,7 @@ def main():
     options = parser.parse_args()
     gallery = options.out / GALLERY_NAME
     package = options.out / PACKAGE_NAME
-    check(len(MARKS) == 22, "Expected 22 product marks")
+    check(len(MARKS) == 24, "Expected 24 product marks")
     catalog = json.loads((ROOT / "icons/catalog.json").read_text(encoding="utf-8"))
     check(SUNSET_ICONS and SUNSET_ICONS == sorted(f"icons/svg/{entry['id']}.svg" for entry in catalog),
           "Wiz Sunset SVGs do not match the catalog")

@@ -7,7 +7,7 @@ Flat, multicolor artwork for Wiz products, Windows apps, file types, folders, de
 
 ```toml
 [dependencies]
-wiz-icons = { git = "https://github.com/BatchRouter/DesignWiz.git", tag = "v0.6.0", features = ["raster"] }
+wiz-icons = { git = "https://github.com/BatchRouter/DesignWiz.git", tag = "v0.7.0", features = ["raster"] }
 ```
 
 ```rust

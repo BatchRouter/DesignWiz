@@ -1,4 +1,4 @@
-import { c, p, r, s } from './draw.mjs';
+import { c, g, p, r, s } from './draw.mjs';
 
 export default {
   // Two offset data lanes, with a coral request and a mint response.
@@ -20,6 +20,18 @@ export default {
     p('M21.9 10.5A11 11 0 0 1 27 20h-4a7 7 0 0 0-3.2-5.9Z', 'coral') +
     p('m14.1 18.4 8.3-5.5-4.9 8.7Z', 'paper') + c(16, 20, 2.45, 'cream') +
     r(9, 23.4, 9.3, 2.3, 1.15, 'mint') + r(21, 23.4, 2.9, 2.3, 1.15, 'sun'),
+
+  // A disc on its way into a USB stick.
+  bootwiz:
+    c(16, 10.6, 9, 'sky') +
+    p('M16 1.6a9 9 0 0 1 6.4 15.4L9.6 4.3A9 9 0 0 1 16 1.6Z', 'ice') +
+    c(16, 10.6, 3.2, 'blue') + c(16, 10.6, 1.4, 'night') +
+    p('M8 12h16a3 3 0 0 1 3 3v6.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V15a3 3 0 0 1 3-3Z', 'orange') +
+    p('M8 12h16a3 3 0 0 1 3 3v4H5v-4a3 3 0 0 1 3-3Z', 'amber') +
+    r(8, 12, 16, 2.2, 1.1, 'ink') +
+    r(20.5, 20.8, 3.2, 2, 1, 'sun') +
+    p('M9.5 25.5h13v3.7a1.3 1.3 0 0 1-1.3 1.3H10.8a1.3 1.3 0 0 1-1.3-1.3Z', 'steel') + p('M9.5 25.5h13v1.5h-13Z', 'ink') +
+    r(12, 27.6, 2.6, 1.7, .5, 'night') + r(17.4, 27.6, 2.6, 1.7, .5, 'night'),
 
   // A verified transfer between two offset, folded sheets.
   copywiz:
@@ -164,6 +176,15 @@ export default {
     p('M4 16.8h24v1.9a2.3 2.3 0 0 1-2.3 2.3H6.3A2.3 2.3 0 0 1 4 18.7Z', 'pine') +
     r(6.7, 18, 3.1, 1.7, .85, 'sun') + r(11.6, 18, 3.1, 1.7, .85, 'mint') +
     r(16.5, 18, 3.1, 1.7, .85, 'ice') + c(24.3, 18.85, .85, 'ice'),
+
+  // Loose cards landing in order in a tray.
+  sortwiz:
+    r(4, 13, 7.4, 14, 1.8, 'coral') + r(4, 13, 7.4, 3, 1.5, 'pink') +
+    r(12.3, 9, 7.4, 17, 1.8, 'amber') + r(12.3, 9, 7.4, 3, 1.5, 'sun') +
+    g('rotate(12 24.5 8)', r(20.6, 1.8, 7.6, 12.5, 1.8, 'sky') + r(20.6, 1.8, 7.6, 3, 1.5, 'ice')) +
+    p('M2 18.5h28v7a4.5 4.5 0 0 1-4.5 4.5h-19A4.5 4.5 0 0 1 2 25.5Z', 'pine') +
+    p('M2 18.5h28v4.8H2Z', 'teal') +
+    r(4.5, 21, 6.4, 2.6, 1, 'pink') + r(12.8, 21, 6.4, 2.6, 1, 'sun') + r(21.1, 21, 6.4, 2.6, 1, 'ice'),
 
   // An asymmetric storage treemap with room between each group.
   spacewiz:
