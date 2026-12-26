@@ -25,26 +25,9 @@ PAGES = "https://batchrouter.github.io"
 GITHUB = "https://github.com/BatchRouter"
 SUITE = f"{PAGES}/StartWiz/#downloads"
 MEASUREMENT_ID = "G-6HKJ3SD5HG"
+MISSING = Path("404.html")
 # The first line of the .gitignore in an output folder. Only a folder that has it is emptied.
 OWN_FOLDER = "# Written by DesignWiz website/apply.py"
-
-NAV_ICONS = {
-    "all tools": "windows-tools",
-    "tools": "windows-tools",
-    "wiz tools": "windows-tools",
-    "docs": "file-document",
-    "common tasks": "to-do",
-    "github": "file-code",
-    "download": "folder-downloads",
-    "downloads": "folder-downloads",
-    "install": "file-installer",
-    "set up": "file-installer",
-    "quick start": "file-document",
-}
-NAV = re.compile(r'<nav\b[^>]*\bclass="[^"]*\bwiz-nav\b[^"]*"[^>]*>.*?</nav>', re.DOTALL)
-CONTROL = re.compile(r"(?P<start><(?P<tag>a|button)\b[^>]*>)(?P<body>.*?)</(?P=tag)>", re.DOTALL)
-ICON = re.compile(r'<svg\b[^>]*\bdata-wiz-nav-icon="[^"]+"[^>]*>.*?</svg>', re.DOTALL)
-HREF = re.compile(r'(?P<left>\bhref=")[^"]*(?P<right>")')
 
 
 def load_projects():
@@ -96,36 +79,9 @@ def asset_links(source, prefix, newline):
     return fill_block(source, "assets", "\n".join((
         f'<link rel="stylesheet" href="{prefix}assets/wiz-shell.css">',
         f'<link rel="stylesheet" href="{prefix}assets/wiz-analytics.css">',
+        f'<script defer src="{prefix}assets/wiz-copy.js"></script>',
         f'<script defer src="{prefix}assets/wiz-analytics.js" data-measurement-id="{MEASUREMENT_ID}"></script>',
     )))
-
-
-def navigation_icon(icon):
-    asset = (DESIGN / "icons" / "svg" / f"{icon}.svg").read_text(encoding="utf-8").strip()
-    if not asset.startswith('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'):
-        raise ValueError(f"{icon} must be a 32-unit DesignWiz SVG")
-    return asset.replace(
-        'width="32" height="32"',
-        f'width="18" height="18" data-wiz-nav-icon="{icon}" aria-hidden="true" focusable="false" '
-        'style="flex:none;margin-inline-end:.375rem;vertical-align:middle"',
-        1,
-    )
-
-
-def decorate_navigation(source, name):
-    def control(match):
-        start, tag, body = (match[part] for part in ("start", "tag", "body"))
-        body = ICON.sub("", body)
-        label = body.strip().lower()
-        icon = "search" if tag == "button" and "data-search-open" in start else NAV_ICONS.get(label)
-        if icon is None:
-            return match[0]
-        if label == "docs":
-            guide = f"{PAGES}/DocWiz/{name.lower()}/"
-            start = HREF.sub(lambda href: href["left"] + guide + href["right"], start, count=1)
-        return f"{start}{navigation_icon(icon)}{body}</{tag}>"
-
-    return NAV.sub(lambda nav: CONTROL.sub(control, nav[0]), source)
 
 
 def product_links(projects, current):
@@ -151,7 +107,8 @@ def render_page(source, name, page, projects):
     if at_home and landmarks.ids.count(project["target"]) != 1:
         raise ValueError(f"expected a unique #{project['target']} navigation target")
 
-    prefix = "../" * (len(page.parts) - 1) or "./"
+    # GitHub shows 404.html at the address that was asked for, however deep that is.
+    prefix = f"/{name}/" if page == MISSING else "../" * (len(page.parts) - 1) or "./"
     source_url = f"{GITHUB}/{name}"
     values = {
         "product_key": name.lower(),
@@ -170,17 +127,20 @@ def render_page(source, name, page, projects):
     values = {key: escape(value, quote=True) for key, value in values.items()}
     values["product_links"] = product_links(projects, name if at_home else None)
 
+    if page == MISSING:
+        source = Template(source).safe_substitute(values)
     newline = "\r\n" if "\r\n" in source else "\n"
     for block in ("header", "footer"):
         template = Template((WEBSITE / f"{block}.html").read_text(encoding="utf-8"))
         source = fill_block(source, block, template.substitute(values))
-    return asset_links(decorate_navigation(source, name), prefix, newline)
+    return asset_links(source, prefix, newline)
 
 
 def shared_assets(name, project):
     """The files every page gets in assets/, as {file name: bytes}."""
     sources = {
         "wiz-shell.css": WEBSITE / "styles" / "wiz-shell.css",
+        "wiz-copy.js": WEBSITE / "scripts" / "wiz-copy.js",
         "wiz-analytics.css": WEBSITE / "analytics" / "wiz-analytics.css",
         "wiz-analytics.js": WEBSITE / "analytics" / "wiz-analytics.js",
         "wiz-inter.woff2": WEBSITE / "fonts" / "wiz-inter.woff2",
@@ -242,6 +202,8 @@ def apply(app, out, name, files=(), ignore_file=True):
             raise ValueError(f"the website already has a {path.name}")
         shutil.copyfile(path, out / path.name)
 
+    if not (out / MISSING).exists():
+        shutil.copyfile(WEBSITE / MISSING, out / MISSING)
     shell = [marker for block in ("header", "footer", "assets") for marker in markers(block)]
     for path in sorted(out.rglob("*.html")):
         source = path.read_bytes().decode("utf-8")

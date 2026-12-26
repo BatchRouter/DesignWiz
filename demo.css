@@ -140,7 +140,7 @@ a:focus-visible { outline: 2px solid var(--wiz-chrome-accent); outline-offset: 3
   border-radius: 14px;
   background: radial-gradient(ellipse at 98% 90%, var(--wiz-chrome-active), transparent 75%), var(--wiz-chrome-raised);
 }
-.intro h1 { margin: 10px 0 8px; font-size: clamp(32px, 5vw, var(--wiz-type-display)); line-height: 1.05; letter-spacing: -.045em; }
+.intro h1 { margin: 10px 0 8px; font-size: var(--wiz-h1, clamp(2.4rem, 5.3vw, 4.5rem)); font-weight: 680; line-height: 1.05; letter-spacing: var(--wiz-h1-spacing, -.055em); }
 .intro p { margin: 0; color: var(--wiz-chrome-muted); }
 .intro-tag { color: var(--wiz-chrome-muted); font-size: 13px; }
 .intro-tag strong { color: var(--wiz-chrome-accent); font-weight: 650; }

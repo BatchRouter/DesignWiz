@@ -1,13 +1,6 @@
 /* The product page of the desktop apps. Published as assets/product.css for the projects with
    "style": "preview" in ../projects.json. A product picks its colors with
    <html data-product="...">. */
-@font-face {
-  font-family: "Wiz Inter";
-  src: url("wiz-inter.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   color-scheme: dark;
@@ -65,8 +58,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: .14em; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 #main:focus { outline: none; }
-.frame { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1.125rem, 3.8vw, 3.5rem); }
-:is([data-product="shellwiz"], [data-product="filewiz"], [data-product="keywiz"]) .frame { width: min(100% - 2.5rem, 76rem); padding-inline: 0; }
+.frame { max-width: 76rem; margin-inline: auto; padding-inline: var(--wiz-gutter); }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1.1rem; }
 .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 80% 34%, color-mix(in srgb, var(--panel), var(--accent) 10%), transparent 58%); }
 .hero-grid, .detail-grid { display: grid; align-items: center; gap: clamp(1.7rem, 5vw, 4.1rem); grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
@@ -74,14 +66,14 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .hero figure, .detail-grid figure { min-width: 0; margin: 0; }
 
 h1, h2, h3 { margin: 0; font-weight: 680; line-height: 1.12; }
-h1 { max-width: 12ch; font-size: clamp(2.4rem, 5vw, 4.75rem); letter-spacing: -.055em; }
-h2 { font-size: clamp(1.75rem, 3.25vw, 2.55rem); letter-spacing: -.044em; }
+h1 { max-width: 12ch; font-size: var(--wiz-h1); letter-spacing: var(--wiz-h1-spacing); }
+h2 { font-size: var(--wiz-h2); letter-spacing: var(--wiz-h2-spacing); }
 h3 { font-size: 1.13rem; letter-spacing: -.015em; }
 p { margin: .72rem 0 0; }
 .hero-copy > p:not(.eyebrow) { max-width: 43ch; color: var(--muted); font-size: clamp(1.07rem, 1.6vw, 1.2rem); }
 .hero .eyebrow { margin: 0 0 .72rem; color: var(--accent); font-size: .8rem; font-weight: 680; letter-spacing: .045em; }
 .actions { margin-top: 1.45rem; }
-.button { display: inline-flex; align-items: center; gap: .62rem; min-height: 2.8rem; justify-content: center; padding-inline: .95rem; border: 1px solid var(--line); border-radius: .48rem; font-weight: 680; text-decoration: none; }
+.button { display: inline-flex; align-items: center; gap: .62rem; min-height: var(--wiz-button-height); justify-content: center; padding-inline: .95rem; border: 1px solid var(--line); border-radius: var(--wiz-button-radius); font-weight: 680; text-decoration: none; }
 .button:hover { border-color: var(--accent); text-decoration: underline; }
 .button-primary { background: var(--accent); color: var(--ink); border-color: transparent; }
 .button-primary:hover { background: color-mix(in srgb, var(--accent), var(--text) 13%); }
@@ -123,6 +115,7 @@ kbd { font: 600 .8em/1.35 var(--mono); border: 1px solid var(--line); border-bot
 
 .section { padding-block: clamp(2.45rem, 6vw, 4.6rem); }
 .section + .section { border-top: 1px solid var(--line); }
+.section > h3 { margin-top: 1.7rem; }
 .section > p, .detail-grid p { max-width: 68ch; color: var(--muted); }
 .feature-grid, .next-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin-top: 1.3rem; }
 .feature-card { min-width: 0; border: 1px solid var(--line); border-radius: .58rem; background: var(--panel); padding: clamp(.85rem, 2vw, 1.3rem); }
@@ -130,7 +123,7 @@ kbd { font: 600 .8em/1.35 var(--mono); border: 1px solid var(--line); border-bot
 .feature-glyph { color: var(--accent); font: 640 1.1rem/1 var(--mono); display: inline-block; margin-bottom: .65rem; }
 .steps { list-style: none; display: grid; gap: .66rem; margin: 1.15rem 0 0; padding: 0; counter-reset: step; }
 .steps li { position: relative; min-height: 3rem; padding: .15rem 0 .52rem 2.8rem; counter-increment: step; color: var(--muted); }
-.steps li strong { color: var(--text); display: block; }
+.steps li > strong:first-child { color: var(--text); display: block; }
 .steps li::before {
   content: counter(step);
   position: absolute;
@@ -159,7 +152,6 @@ pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .hero-grid { max-width: 43rem; min-height: auto; }
 }
 @media (max-width: 600px) {
-  :is([data-product="shellwiz"], [data-product="filewiz"], [data-product="keywiz"]) .frame { width: calc(100% - 1.5rem); }
   .feature-grid, .next-grid { grid-template-columns: 1fr; }
   .mock-main { grid-template-columns: 25% minmax(0, 1fr); min-height: auto; }
   .mock-preview { border-inline-start: 0; border-top: 1px solid var(--line); grid-column: 1 / -1; }
