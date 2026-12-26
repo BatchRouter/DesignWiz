@@ -16,7 +16,7 @@
   },
   "sideEffects": ["*.css", "./icons/catalog.js"],
   "files": ["designwiz.css", "marks/*.svg", "icons/svg/*.svg", "icons/catalog.json", "icons/catalog.js", "LICENSE", "NOTICE", "README.md"],
-  "scripts": { "test": "node test.mjs && node icons/generate.mjs --check" },
+  "scripts": { "test": "node tokens.mjs --check && node test.mjs && node icons/generate.mjs --check" },
   "engines": { "node": ">=20" },
   "keywords": ["design-system", "css", "wiz", "accessibility"]
 }

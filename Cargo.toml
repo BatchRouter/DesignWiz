@@ -1,0 +1,12 @@
+[workspace]
+members = ["crates/wiz-ui"]
+exclude = ["examples/gallery", "icons", "third-party/winit"]
+resolver = "3"
+
+[workspace.package]
+version = "0.8.0"
+edition = "2024"
+rust-version = "1.92"
+license-file = "LICENSE"
+repository = "https://github.com/BatchRouter/DesignWiz"
+homepage = "https://batchrouter.github.io/DesignWiz/"
