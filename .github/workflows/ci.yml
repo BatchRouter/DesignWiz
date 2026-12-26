@@ -92,6 +92,14 @@ jobs:
       - name: Check the gallery of the apps
         working-directory: examples/gallery
         run: cargo +stable clippy --locked -- -D warnings
+      # These computers have no graphics driver.
+      - name: Open a window on Windows without OpenGL
+        if: matrix.system == 'Windows'
+        shell: pwsh
+        run: |
+          cargo +stable build --locked --manifest-path examples/gallery/Cargo.toml
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/check-window.ps1 examples/gallery/target/debug/designwiz-gallery.exe
       - name: Check the oldest Rust that works
         if: matrix.system == 'Linux'
         run: |
