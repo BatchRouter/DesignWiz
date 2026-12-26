@@ -365,7 +365,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "corewiz-gallery",
+        "designwiz-gallery",
         options,
         Box::new(move |creation| {
             wiz_ui::configure_product_local(&creation.egui_ctx, PRODUCT);

@@ -31,7 +31,7 @@ Run `node gallery.mjs ../CoreWiz` for the Pages build. Keep the CoreWiz revision
 
 ### Use the stylesheet
 
-DesignWiz includes shared palettes, layout and typography tokens, accessible native controls, and a Settings example. Native Rust components live in [CoreWiz](https://github.com/BatchRouter/CoreWiz/tree/dev/crates/wiz-ui).
+DesignWiz includes shared palettes, layout and typography tokens, accessible native controls, and a Settings example. The controls for desktop apps are [Rust code in the same repository](#build-a-desktop-app).
 
 Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/designwiz.css` through your bundler. Apply the theme class to an application container and choose a product key such as `spacewiz`. Omitting the key uses CoreWiz.
 
@@ -47,11 +47,33 @@ Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/
 </section>
 ```
 
-- **Palettes** expose `--wiz-chrome-*` tokens. The base colors match CoreWiz and the interaction fills use the same blends.
+- **Palettes** expose `--wiz-chrome-*` tokens. The desktop apps have the same colors.
 - **Controls** use `wiz-check`, `wiz-radio`, `wiz-switch`, `wiz-slider`, `wiz-field` and `wiz-button`. Label each input. A switch is a checkbox with `role="switch"`. A mixed checkbox uses the native `indeterminate` DOM property. A slider is a range input. Set `--wiz-slider-part` to the chosen part of its length, from 0 to 1, whenever its value changes.
-- **Layout and type** use `--wiz-space-1` through `--wiz-space-9`, `--wiz-type-*` and `--wiz-control-height`.
+- **Layout and type** use `--wiz-space-1` through `--wiz-space-9`, `--wiz-type-*` and `--wiz-control-height`. Corners are `--wiz-radius` for controls and `--wiz-radius-panel` for what holds them. `--wiz-shadow-popup` and `--wiz-shadow-window` are the shadows of the apps.
 - **Settings** use `wiz-settings`, `wiz-settings-layout`, `wiz-settings-sidebar`, `wiz-settings-nav`, `wiz-settings-page`, `wiz-settings-card` and `wiz-settings-row`. Use buttons with `aria-current="true"` for the active page and `aria-controls` referencing the corresponding panel. Supply the navigation and filter behavior in your app.
 - **Fonts** use an Inter-first system stack. The gallery includes a local [Inter subset](https://github.com/BatchRouter/DesignWiz/blob/main/fonts/SOURCE.md).
+
+### Build a desktop app
+
+`wiz-ui` in [crates/wiz-ui](crates/wiz-ui) has the window header, colors, icons, buttons, fields, menus, dialogs, tabs, lists, progress bars, settings pages and movements of the Wiz apps, for [egui](https://github.com/emilk/egui). It works on Windows, Linux and macOS.
+
+```toml
+[dependencies]
+wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "..." }
+```
+
+Use the full commit you have looked at as `rev`. Call `wiz_ui::configure_product` once when the app starts. On Linux, take the [changed winit](third-party/README.md) too.
+
+The [gallery of the apps](examples/gallery/README.md) shows every control in every state, in each palette and look:
+
+```sh
+cd examples/gallery
+cargo run --release
+```
+
+### Change a color or a size
+
+Colors, spacing, corners, shadows and text sizes are in [tokens.json](tokens.json). `node tokens.mjs` writes them into the stylesheet and the Rust controls. `npm test` fails when one of them was changed by hand.
 
 ### Wiz Sunset
 
@@ -77,20 +99,18 @@ The `@batchrouter/designwiz/marks/spacewiz.svg` import provides the same SVG. Gi
 
 ## Research and benchmarks
 
-[The comparison test](test.mjs) checks the web palette, control sizes and font against CoreWiz. Run it with both checkouts to catch differences between the gallery and installed apps. It measures design consistency, not rendering speed.
+A Rust test compares the colors of the web styles with those the apps draw, for all products. Another one measures that text stays readable in the dark, light and high contrast looks. They check the design and not the speed.
 
 ## Build from source
 
 ### Development
 
-Use Node.js 20 or newer. The test suite runs without installing dependencies.
+Use Node.js 20 or newer, and Rust 1.92 or newer for the controls. The Node tests run without installing dependencies.
 
 ```sh
 npm test
-node test.mjs ../CoreWiz
+cargo test --workspace
 ```
-
-The optional CoreWiz path checks the shared Rust palette, available control metrics and font against the web package. CI uses the CoreWiz revision recorded in [tokens.json](tokens.json). When updating shared tokens, update that revision and the pinned CoreWiz checkout in the CI workflow together.
 
 Build and verify the release artifacts from the repository root with npm, Python 3 and Cargo.
 

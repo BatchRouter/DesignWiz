@@ -1,4 +1,4 @@
-# CoreWiz gallery
+# Gallery of the apps
 
 One window with every control of `wiz-ui` in every state, and every kind of movement, in each palette. Use it while changing `wiz-ui`.
 
@@ -7,7 +7,7 @@ cd examples/gallery
 cargo run --release
 ```
 
-It needs the same Linux packages as the [desktop example](../desktop/README.md). The switches in the header and the palette only count for this window.
+The switches in the header and the palette only count for this window.
 
 `cargo run --release -- tile` opens one page. The names are the ones in the list on the left.
 

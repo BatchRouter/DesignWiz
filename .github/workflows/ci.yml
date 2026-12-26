@@ -35,7 +35,8 @@ jobs:
         run: |
           node --check demo.js
           node icons/generate.mjs --check
-          node test.mjs .corewiz
+          node tokens.mjs --check
+          node test.mjs
           node gallery.mjs .corewiz
       - name: Verify the offline gallery and npm package
         run: |
@@ -65,3 +66,34 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 14
+
+  controls:
+    name: Rust controls on ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, os: ubuntu-24.04 }
+          - { system: Windows, os: windows-latest }
+          - { system: macOS, os: macos-26 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - name: Check the format
+        if: matrix.system == 'Linux'
+        run: |
+          cargo +stable fmt --all -- --check
+          cargo +stable fmt --manifest-path examples/gallery/Cargo.toml -- --check
+      - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo +stable test --locked --workspace
+      - name: Check the gallery of the apps
+        working-directory: examples/gallery
+        run: cargo +stable clippy --locked -- -D warnings
+      - name: Check the oldest Rust that works
+        if: matrix.system == 'Linux'
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal
+          cargo +1.92.0 check --locked --workspace --all-targets
