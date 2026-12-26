@@ -22,4 +22,6 @@ node gallery.mjs ../CoreWiz
 
 Include the affected component and theme in the pull request. Shared Rust controls are in [crates/wiz-ui](crates/wiz-ui): run `cargo test --workspace` and look at the affected page of the [gallery of the apps](examples/gallery/README.md). Change colors and sizes in [tokens.json](tokens.json) and run `node tokens.mjs`.
 
+A change in [website](website/README.md) reaches every product website. Run its two checks and build one website with it.
+
 Contributions are covered by the [project license](LICENSE). Please follow our [code of conduct](CODE_OF_CONDUCT.md).
