@@ -161,6 +161,11 @@ class ApplyTest(unittest.TestCase):
                 for data in apply.shared_assets(name, project).values():
                     self.assertTrue(data, name)
 
+    def test_footer_leaves_out_a_project_without_a_published_website(self):
+        links = apply.product_links({"HashWiz": {}, "NewWiz": {"live": False}}, "HashWiz")
+        self.assertIn(">HashWiz<", links)
+        self.assertNotIn("NewWiz", links)
+
 
 if __name__ == "__main__":
     unittest.main()

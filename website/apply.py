@@ -130,7 +130,9 @@ def decorate_navigation(source, name):
 
 def product_links(projects, current):
     links = []
-    for name in projects:
+    for name, project in projects.items():
+        if not project.get("live", True):  # Nothing is published at its address yet.
+            continue
         selected = ' aria-current="page"' if name == current else ""
         links.append(f'          <li><a href="{PAGES}/{name}/"{selected}>{name}</a></li>')
     return "\n".join(links)

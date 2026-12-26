@@ -38,7 +38,7 @@ Every marker stands on its own line, and both of a pair have the same indentatio
 
 | File | Contents |
 | --- | --- |
-| [projects.json](projects.json) | Every project in the footer, in that order. One with a website has its folder, its header button and, when it uses one, its product stylesheet. |
+| [projects.json](projects.json) | Every project in the footer, in that order. One with a website has its folder, its header button and, when it uses one, its product stylesheet. `"live": false` keeps a project whose website is not published yet out of the footer. |
 | [header.html](header.html), [footer.html](footer.html) | The shared navigation. |
 | [styles/wiz-shell.css](styles/wiz-shell.css) | Header, footer and the colors of each product. |
 | [styles/product.css](styles/product.css), [styles/preview.css](styles/preview.css) | The two product pages. Either one is published as `assets/product.css`. A project without a `style` brings its own stylesheet. |
