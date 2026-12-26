@@ -114,7 +114,10 @@ pub(crate) struct Wanted {
 
 /// How a window is told from the others of this program.
 #[derive(Clone, Copy)]
-#[cfg_attr(not(feature = "window"), expect(dead_code))]
+#[cfg_attr(
+    not(all(feature = "window", any(windows, target_os = "linux"))),
+    expect(dead_code)
+)]
 pub(crate) struct Known<'a> {
     #[cfg_attr(not(windows), allow(dead_code))]
     pub title: &'a str,
