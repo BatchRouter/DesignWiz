@@ -3,7 +3,7 @@ name: Shared website files
 on:
   push:
     branches: [dev, main]
-    paths: &paths ['website/**', 'marks/**', 'icons/svg/**', 'fonts/Inter-LICENSE.txt', '.github/workflows/website.yml']
+    paths: &paths ['website/**', 'marks/**', 'fonts/Inter-LICENSE.txt', '.github/workflows/website.yml']
   pull_request:
     branches: [dev, main]
     paths: *paths

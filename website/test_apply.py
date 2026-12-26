@@ -52,8 +52,8 @@ class ApplyTest(unittest.TestCase):
         for expected in (
             'class="wiz-brand" href="./"',
             'href="#content">Skip to content</a>',
-            'href="#install"><svg ',
-            'href="https://batchrouter.github.io/DocWiz/hashwiz/"><svg ',
+            'href="#install">Install</a>',
+            'href="https://batchrouter.github.io/DocWiz/hashwiz/">Docs</a>',
             'href="https://batchrouter.github.io/HashWiz/" aria-current="page">HashWiz</a>',
             'href="./sitemap.xml">Sitemap</a>',
             '<link rel="stylesheet" href="./assets/wiz-shell.css">',
@@ -61,6 +61,7 @@ class ApplyTest(unittest.TestCase):
         ):
             self.assertIn(expected, page)
         self.assertEqual((self.app / "docs/index.html").read_text(encoding="utf-8"), PAGE)
+        self.assertNotIn("<svg", page[page.index("<header"):page.index("</header>")])
 
     def test_filled_blocks_are_replaced_by_the_same_result(self):
         self.build()
@@ -83,6 +84,17 @@ class ApplyTest(unittest.TestCase):
         self.assertNotIn('aria-current="page"', page)
         self.assertNotIn("\n", page.replace("\r\n", ""))
 
+    def test_missing_page_works_at_any_depth_and_an_app_can_bring_its_own(self):
+        self.build()
+        page = self.page("404.html")
+        self.assertIn("<title>Page not found | HashWiz</title>", page)
+        self.assertIn('href="/HashWiz/assets/wiz-shell.css"', page)
+        self.assertIn('class="wiz-brand" href="/HashWiz/"', page)
+        self.assertNotIn("$", page)
+        self.write("docs/404.html", "own")
+        self.build()
+        self.assertEqual(self.page("404.html"), "own")
+
     def test_page_without_markers_is_published_byte_for_byte(self):
         self.write("docs/evidence.html", "<p>raw\r\n")
         self.build()
@@ -96,7 +108,7 @@ class ApplyTest(unittest.TestCase):
         self.assertEqual(
             sorted(path.name for path in assets.iterdir()),
             ["Inter-LICENSE.txt", "app.png", "hashwiz.svg", "product.css", "wiz-analytics.css",
-             "wiz-analytics.js", "wiz-inter.woff2", "wiz-shell.css"],
+             "wiz-analytics.js", "wiz-copy.js", "wiz-inter.woff2", "wiz-shell.css"],
         )
         self.assertNotEqual((assets / "wiz-shell.css").read_text(encoding="utf-8"), "old")
         self.assertNotIn(b"\r\n", (assets / "product.css").read_bytes())

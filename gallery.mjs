@@ -7,24 +7,21 @@ import { join } from 'node:path';
 
 const home = 'https://batchrouter.github.io/DesignWiz/';
 const read = file => readFileSync(file, 'utf8');
-const shared = file => read(join(process.argv[2], 'presentation/analytics', file));
+const shared = file => read(join('website/analytics', file));
 const html = read('index.html');
 const sunsetCatalog = ['icons/catalog.json', 'icons/catalog.js'];
 const sunsetIcons = JSON.parse(read(sunsetCatalog[0])).map(({ id }) => `icons/svg/${id}.svg`);
 assert.doesNotMatch(html + read('demo.js') + read('designwiz.css') + read('icons/catalog.js'), /wiz-analytics|googletagmanager|G-6HKJ3SD5HG/);
-for (const workflow of ['ci', 'pages']) {
-  assert.ok(read('.github/workflows/' + workflow + '.yml').includes('ref: ' + JSON.parse(read('tokens.json')).corewizRevision));
-}
 
-// Extend the pinned CoreWiz allowlist only for this real page. No demo paths or DocWiz aliases.
+// Extend the shared allowlist only for this real page. No demo paths or DocWiz aliases.
 const anchor = '  const path = canonicalPath(location.pathname);';
 const original = shared('wiz-analytics.js');
-assert.equal(original.split(anchor).length, 2, 'Review the shared route table after CoreWiz changes');
+assert.equal(original.split(anchor).length, 2, 'Review the shared route table');
 const loader = original.replace(anchor, `  routes.set("/DesignWiz/", "DesignWiz");
   productByName.set("DesignWiz", "designwiz");
 ${anchor}`);
 
-// Reuse the pinned browser fixture. Exercise the exact loader that will be published.
+// Reuse the shared browser fixture. Exercise the exact loader that will be published.
 const temp = mkdtempSync(join(tmpdir(), 'designwiz-test-'));
 try {
   writeFileSync(join(temp, 'wiz-analytics.js'), loader);
@@ -56,66 +53,60 @@ test("hosted gallery only emits a consented, canonical page view", () => {
 }
 
 // Keep website navigation outside the interactive palette preview.
-const presentation = join(process.argv[2], 'presentation');
 const palettes = Object.keys(JSON.parse(read('tokens.json')).palettes);
-const suite = new URL('/', home).href;
+const suite = 'https://batchrouter.github.io/';
 const source = 'https://github.com/BatchRouter/DesignWiz';
-const products = ['StartWiz', 'SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz', 'McpWiz', 'CoreWiz',
-  'DiskWiz', 'ApiWiz', 'GrepWiz', 'HashWiz', 'WatchWiz', 'BenchWiz', 'DocWiz',
-  'ShellWiz', 'FileWiz', 'KeyWiz', 'ExeWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'SortWiz', 'LoginWiz', 'DesignWiz'];
-assert.deepEqual(products.slice(0, -1).map(name => name.toLowerCase()).sort(), [...palettes].sort());
-// LoginWiz has no page of its own yet.
-const links = products.filter(name => name !== 'LoginWiz').map(name =>
+const projects = JSON.parse(read('website/projects.json'));
+const names = projects.map(({ name }) => name.toLowerCase());
+// LoginWiz has a palette but no page of its own yet.
+assert.deepEqual([...names, 'loginwiz'].sort(), [...palettes, 'designwiz'].sort());
+const links = projects.filter(({ live = true }) => live).map(({ name }) =>
   `          <li><a href="${suite}${name}/"${name === 'DesignWiz' ? ' aria-current="page"' : ''}>${name}</a></li>`
 ).join('\n');
 const values = {
   product_key: 'corewiz', product_name: 'DesignWiz', home_href: './', main_id: 'patterns',
-  mark_href: 'icons/svg/designwiz.svg', suite_href: suite, docs_href: suite + 'DocWiz/designwiz/',
+  mark_href: 'icons/svg/designwiz.svg', suite_href: suite + 'StartWiz/#downloads', docs_href: suite + 'DocWiz/designwiz/',
   source_href: source, action_href: '#marks', action_label: 'Get icons', product_links: links,
   license_href: source + '/blob/main/LICENSE', sitemap_href: './sitemap.xml',
 };
 function template(name) {
-  return read(join(presentation, name + '.html')).replaceAll('\r\n', '\n').replace(/\$(\w+)/g, (_, key) => {
+  return read(join('website', name + '.html')).replaceAll('\r\n', '\n').trimEnd().replace(/\$(\w+)/g, (_, key) => {
     assert.ok(Object.hasOwn(values, key), 'Missing template value ' + key);
     return values[key];
   });
 }
-// The hosted gallery replaces the offline header with CoreWiz navigation.
-// Apply the same product artwork to the links after expanding the template.
-function galleryHeader() {
-  const icons = new Map([
-    ['Wiz tools', 'windows-tools'],
-    ['Docs', 'file-document'],
-    ['GitHub', 'file-code'],
-    [values.action_label, 'folder-downloads'],
-  ]);
-  const header = template('header').replace(/>([^<>]+)<\/a>/g, (original, label) => {
-    const icon = icons.get(label);
-    if (!icon) return original;
-    const svg = read(`icons/svg/${icon}.svg`).trim().replace('width="32" height="32"',
-      `width="18" height="18" data-wiz-nav-icon="${icon}" aria-hidden="true" focusable="false" style="flex:none;margin-inline-end:.375rem;vertical-align:middle"`);
-    return `>${svg}${label}</a>`;
-  });
-  for (const icon of icons.values()) assert.ok(header.includes(`data-wiz-nav-icon="${icon}"`), icon);
-  return header;
-}
+const title = 'DesignWiz | Icons, colours and controls for Wiz apps';
+const description = `Download Wiz product marks and browse Wiz Sunset icons for Windows. Explore ${palettes.length} desktop palettes and try searchable settings.`;
+const card = home + 'social-card.png';
 const page = html
+  .replace('<title>DesignWiz Pattern Library</title>', `<title>${title}</title>`)
   .replace('<html lang="en" class="wiz-chrome" data-wiz-product="corewiz">', '<html lang="en">')
-  .replace('</head>', `  <meta name="description" content="Download Wiz product marks and browse Wiz Sunset icons for Windows. Explore ${palettes.length} desktop palettes and try searchable settings.">
+  .replace('</head>', `  <meta name="description" content="${description}">
+  <meta name="theme-color" content="#111821">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DesignWiz">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:url" content="${home}">
+  <meta property="og:image" content="${card}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DesignWiz with the icons of the Wiz apps.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="${home}">
   <link rel="stylesheet" href="wiz-shell.css">
   <style>body { font: 1rem/1.5 var(--wiz-font); background: #111821; }</style>
   <link rel="stylesheet" href="wiz-analytics.css">
   <script defer src="wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>
 </head>`)
-  .replace(/<a class="skip-link"[\s\S]*?<\/header>/, galleryHeader() +
+  .replace(/<a class="skip-link"[\s\S]*?<\/header>/, template('header') +
     '<div class="wiz-chrome" data-palette-preview data-wiz-product="corewiz">')
   .replace('<main id="patterns">', '<main id="patterns" tabindex="-1">')
   .replace(/      <footer>.*?<\/footer>\r?\n/, '')
-  .replace('</body>', '</div>\n' + template('footer').replace(/(<li><a href="\.\/sitemap\.xml">Sitemap<\/a><\/li>)/,
-    '$1\n          <li><a href="/DocWiz/privacy/">Privacy</a></li>') + '</body>');
+  .replace('</body>', '</div>\n' + template('footer') + '\n</body>');
 assert.equal(page.match(/data-measurement-id=/g)?.length, 1);
-assert.equal(page.match(/data-wiz-nav-icon=/g)?.length, 4);
+assert.ok(!page.includes('data-wiz-nav-icon'));
+assert.ok(page.includes(`<title>${title}</title>`));
 assert.ok(page.includes('wiz-chrome wiz-header') && page.includes('wiz-chrome wiz-footer'));
 assert.ok(page.includes('Made by') && page.includes('/DocWiz/designwiz/') && page.includes('/DocWiz/privacy/'));
 
@@ -129,8 +120,9 @@ for (const file of ['demo.js', 'designwiz.css', 'LICENSE', 'NOTICE', 'fonts/wiz-
   copyFileSync(file, join('_site', file));
 }
 copyFileSync('demo.css', '_site/demo.css');
-copyFileSync(join(presentation, 'wiz-shell.css'), '_site/wiz-shell.css');
-copyFileSync(join(presentation, 'fonts/wiz-inter.woff2'), '_site/wiz-inter.woff2');
+copyFileSync('website/designwiz-card.png', '_site/social-card.png');
+copyFileSync('website/styles/wiz-shell.css', '_site/wiz-shell.css');
+copyFileSync('website/fonts/wiz-inter.woff2', '_site/wiz-inter.woff2');
 writeFileSync('_site/index.html', page);
 writeFileSync('_site/wiz-analytics.js', loader);
 writeFileSync('_site/wiz-analytics.css', shared('wiz-analytics.css'));

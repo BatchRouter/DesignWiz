@@ -1,4 +1,4 @@
-/* Shared Wiz navigation. Source: BatchRouter/CoreWiz/presentation/wiz-shell.css. */
+/* Shared Wiz navigation, and the sizes that every Wiz website uses. */
 @font-face {
   font-family: "Wiz Inter";
   src: url("./wiz-inter.woff2") format("woff2");
@@ -12,6 +12,12 @@
   --wiz-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
   --wiz-width: 76rem;
   --wiz-gutter: clamp(1.125rem, 3.8vw, 3.5rem);
+  --wiz-h1: clamp(2.4rem, 5.3vw, 4.5rem);
+  --wiz-h1-spacing: -.055em;
+  --wiz-h2: clamp(1.75rem, 3.25vw, 2.65rem);
+  --wiz-h2-spacing: -.045em;
+  --wiz-button-height: 2.75rem;
+  --wiz-button-radius: .45rem;
 }
 
 .wiz-chrome[data-wiz-product="shellwiz"] {
@@ -404,7 +410,60 @@
   color: var(--wiz-chrome-muted);
 }
 
+.wiz-copy {
+  display: flex;
+  align-items: start;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.wiz-copy > pre {
+  flex: 1;
+  min-width: 0;
+}
+
+.wiz-copy > button {
+  flex: none;
+  min-height: 2.5rem;
+  margin-block-start: .8rem;
+  padding-inline: .75rem;
+  border: 1px solid currentColor;
+  border-radius: var(--wiz-button-radius);
+  background: transparent;
+  color: inherit;
+  font: 640 .875rem/1.4 var(--wiz-font);
+  cursor: pointer;
+}
+
+.wiz-copy-status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.wiz-copy > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 @media (max-width: 40rem) {
+  .wiz-copy {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wiz-copy > pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .wiz-copy > button {
+    align-self: start;
+    margin-block-start: 0;
+  }
+
   .wiz-chrome .wiz-nav {
     display: grid;
     justify-content: stretch;
@@ -447,4 +506,31 @@
   .wiz-chrome a:focus-visible {
     outline-color: Highlight;
   }
+}
+
+.wiz-missing {
+  margin: 0;
+  background: #111821;
+  color: #f1f5f7;
+  font: 1rem/1.6 var(--wiz-font);
+}
+
+.wiz-missing main {
+  box-sizing: border-box;
+  max-width: var(--wiz-width);
+  margin-inline: auto;
+  padding-inline: var(--wiz-gutter);
+  padding-block: clamp(3rem, 9vw, 7rem);
+}
+
+.wiz-missing h1 {
+  margin: 0 0 1rem;
+  font-size: var(--wiz-h1);
+  font-weight: 680;
+  letter-spacing: var(--wiz-h1-spacing);
+  line-height: 1.05;
+}
+
+.wiz-missing main a {
+  color: #82c9ff;
 }
