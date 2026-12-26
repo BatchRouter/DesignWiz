@@ -87,7 +87,7 @@ jobs:
         run: |
           cargo +stable fmt --all -- --check
           cargo +stable fmt --manifest-path examples/gallery/Cargo.toml -- --check
-      - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo +stable clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo +stable test --locked --workspace
       - name: Check the gallery of the apps
         working-directory: examples/gallery
@@ -96,4 +96,4 @@ jobs:
         if: matrix.system == 'Linux'
         run: |
           rustup toolchain install 1.92.0 --profile minimal
-          cargo +1.92.0 check --locked --workspace --all-targets
+          cargo +1.92.0 check --locked --workspace --all-targets --all-features
