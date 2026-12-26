@@ -12,7 +12,7 @@
   {"name": "HashWiz", "site": "docs", "action": "Install", "target": "install", "style": "product"},
   {"name": "WatchWiz", "site": "docs", "action": "Install", "target": "install", "style": "product"},
   {"name": "BenchWiz", "site": "docs", "action": "Install", "target": "install", "style": "product"},
-  {"name": "TaskWiz", "live": false, "site": "docs", "action": "Install", "target": "install", "style": "product"},
+  {"name": "TaskWiz", "site": "docs", "action": "Install", "target": "install", "style": "product"},
   {"name": "DocWiz"},
   {"name": "ShellWiz", "site": "docs", "action": "Quick start", "target": "quick-start", "style": "preview"},
   {"name": "FileWiz", "site": "docs", "action": "Quick start", "target": "quick-start", "style": "preview"},
