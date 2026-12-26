@@ -270,11 +270,16 @@
   --wiz-space-9: 48px;
   --wiz-radius: 7px;
   --wiz-radius-panel: 9px;
+  --wiz-radius-window: 8px;
+  --wiz-radius-window-small: 4px;
+  --wiz-line: 1px;
+  --wiz-line-thick: 2px;
   --wiz-control-height: 32px;
   --wiz-type-caption: 12px;
   --wiz-type-body: 14px;
   --wiz-shadow-popup: 6px 10px 8px rgb(0 0 0 / 38%);
   --wiz-shadow-window: 10px 20px 15px rgb(0 0 0 / 38%);
+  --wiz-shadow-frame: 0px 4px 28px rgb(0 0 0 / 38%);
 }
 /* end of tokens */
 

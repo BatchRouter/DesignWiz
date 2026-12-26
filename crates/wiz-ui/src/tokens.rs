@@ -12,6 +12,12 @@ pub const CONTROL_SLIDER_RAIL: f32 = 6.0;
 pub const CONTROL_SLIDER_KNOB: f32 = 8.0;
 pub const CORNER_CONTROL: u8 = 7;
 pub const CORNER_PANEL: u8 = 9;
+pub const CORNER_WINDOW_SMALL: u8 = 4;
+pub const CORNER_WINDOW: u8 = 8;
+pub const LINE_THIN: f32 = 1.0;
+pub const LINE_THICK: f32 = 2.0;
+/// Space around a window for the shadow we draw.
+pub const FRAME_ROOM: f32 = 20.0;
 pub const TEXT_COLOR: u32 = 0xf1f5f7;
 pub const INK_COLOR: u32 = 0x101818;
 pub const DANGER_COLOR: u32 = 0xf79a9a;
@@ -23,6 +29,8 @@ pub const ACTIVE_PART: u32 = 22;
 pub const POPUP_SHADOW: ([i8; 2], u8) = ([6, 10], 8);
 /// To the right, down, and how soft.
 pub const WINDOW_SHADOW: ([i8; 2], u8) = ([10, 20], 15);
+/// To the right, down, and how soft.
+pub const FRAME_SHADOW: ([i8; 2], u8) = ([0, 4], 28);
 
 /// Background, raised, line, muted and accent of each product.
 #[rustfmt::skip]

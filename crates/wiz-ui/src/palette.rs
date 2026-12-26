@@ -308,6 +308,8 @@ pub struct Look {
     pub contrast: bool,
     /// A colour of the person's own instead of the one of a product.
     pub accent: Option<Color32>,
+    /// The corners of the windows and the line around them.
+    pub frame: crate::Frame,
 }
 
 impl Look {
@@ -496,6 +498,7 @@ mod tests {
                     light,
                     contrast: false,
                     accent: Some(accent),
+                    ..Look::default()
                 };
                 let what = format!("{accent:?}, light {light}");
                 check(look.palette(Product::CoreWiz), READABLE, &what);
@@ -522,7 +525,7 @@ mod tests {
         let light = |contrast| Look {
             light: true,
             contrast,
-            accent: None,
+            ..Look::default()
         };
         for contrast in [false, true] {
             let palette = light(contrast).palette(Product::CoreWiz);

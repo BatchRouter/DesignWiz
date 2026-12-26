@@ -348,6 +348,12 @@ fn main() -> Result<(), String> {
     for word in arguments {
         look.light |= word == "light";
         look.contrast |= word == "contrast";
+        if let Some(corners) = wiz_ui::Corners::from_key(&word) {
+            look.frame.corners = corners;
+        }
+        if let Some(line) = wiz_ui::Line::from_key(&word) {
+            look.frame.line = line;
+        }
     }
     let page = first
         .and_then(|wanted| {

@@ -45,11 +45,16 @@ function css() {
     ...tokens.spacing.map((space, at) => [`space-${at + 1}`, `${space}px`]),
     ['radius', `${tokens.corners.control}px`],
     ['radius-panel', `${tokens.corners.panel}px`],
+    ['radius-window', `${tokens.corners.window}px`],
+    ['radius-window-small', `${tokens.corners.windowSmall}px`],
+    ['line', `${tokens.lines.thin}px`],
+    ['line-thick', `${tokens.lines.thick}px`],
     ['control-height', `${tokens.controls.height}px`],
     ['type-caption', `${tokens.text.caption}px`],
     ['type-body', `${tokens.text.body}px`],
     ['shadow-popup', shadow(tokens.shadows.popup)],
     ['shadow-window', shadow(tokens.shadows.window)],
+    ['shadow-frame', shadow(tokens.shadows.frame)],
   ]);
   return [...products, shared].join('\n');
 }
@@ -67,8 +72,11 @@ function rust() {
     size(`CONTROL_${name.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`, value);
   }
   for (const [name, value] of Object.entries(tokens.corners)) {
-    lines.push(`pub const CORNER_${name.toUpperCase()}: u8 = ${value};`);
+    lines.push(`pub const CORNER_${name.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}: u8 = ${value};`);
   }
+  for (const [name, value] of Object.entries(tokens.lines)) size(`LINE_${name.toUpperCase()}`, value);
+  lines.push('/// Space around a window for the shadow we draw.');
+  size('FRAME_ROOM', tokens.frameRoom);
   for (const [name, value] of Object.entries(tokens.colors)) {
     lines.push(`pub const ${name.toUpperCase()}_COLOR: u32 = 0x${value};`);
   }

@@ -11,10 +11,12 @@ use std::{
 
 use egui::{Color32, Context, Id, Plugin, Ui};
 
-use crate::{Look, Palette, Product, watch::Files};
+use crate::{Corners, Line, Look, Palette, Product, watch::Files};
 
 const DEFAULT: &str = "default";
 const MAX_BYTES: u64 = 64;
+/// More than all lines of today, so that a later version can add some.
+const MAX_LOOK_BYTES: u64 = 1024;
 
 static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
 
@@ -133,6 +135,12 @@ fn look_text(look: Look) -> String {
         let [r, g, b, _] = accent.to_array();
         text.push_str(&format!("accent {r:02x}{g:02x}{b:02x}\n"));
     }
+    if look.frame.corners != Corners::default() {
+        text.push_str(&format!("corners {}\n", look.frame.corners.key()));
+    }
+    if look.frame.line != Line::default() {
+        text.push_str(&format!("line {}\n", look.frame.line.key()));
+    }
     text
 }
 
@@ -143,7 +151,7 @@ fn read_look_at(path: &Path) -> io::Result<Look> {
         Err(error) => return Err(error),
     };
     let mut text = String::new();
-    file.take(MAX_BYTES).read_to_string(&mut text)?;
+    file.take(MAX_LOOK_BYTES).read_to_string(&mut text)?;
     Ok(look_from(&text))
 }
 
@@ -155,6 +163,12 @@ fn look_from(text: &str) -> Look {
             None if line == "light" => look.light = true,
             None if line == "contrast" => look.contrast = true,
             Some(("accent", color)) => look.accent = accent(color.trim()),
+            Some(("corners", key)) => {
+                look.frame.corners = Corners::from_key(key.trim()).unwrap_or_default();
+            }
+            Some(("line", key)) => {
+                look.frame.line = Line::from_key(key.trim()).unwrap_or_default();
+            }
             _ => {}
         }
     }
@@ -318,6 +332,7 @@ pub fn apply(context: &Context, fallback: Product, selected: Option<Product>) {
 }
 
 pub(crate) fn configure(context: &Context, product: Product, source: Option<PathBuf>) {
+    crate::frame::follow(context);
     let files = source.as_deref().map(|path| {
         Files::new(
             context,
@@ -438,6 +453,7 @@ impl Plugin for ThemeRefresh {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Frame;
     use std::time::Duration;
 
     struct Fixture(PathBuf);
@@ -627,6 +643,14 @@ mod tests {
                 light,
                 contrast,
                 accent,
+                frame: Frame {
+                    corners: if light {
+                        Corners::Small
+                    } else {
+                        Corners::Square
+                    },
+                    line: if contrast { Line::Thick } else { Line::Thin },
+                },
             };
             replace(&look_path(&path), &look_text(chosen), false).unwrap();
             app.with_plugin(|plugin: &mut ThemeRefresh| {
@@ -650,17 +674,24 @@ mod tests {
         for light in [false, true] {
             for contrast in [false, true] {
                 for accent in [None, Some(Color32::from_rgb(1, 0xab, 0xff))] {
-                    let look = Look {
-                        light,
-                        contrast,
-                        accent,
-                    };
-                    assert_eq!(look_from(&look_text(look)), look);
-                    assert!(look_text(look).len() as u64 <= MAX_BYTES);
+                    for corners in Corners::ALL {
+                        for line in Line::ALL {
+                            let look = Look {
+                                light,
+                                contrast,
+                                accent,
+                                frame: Frame { corners, line },
+                            };
+                            assert_eq!(look_from(&look_text(look)), look);
+                            // Apps from before the corners read this much.
+                            assert!(look_text(look).len() as u64 <= MAX_BYTES);
+                        }
+                    }
                 }
             }
         }
-        let strange = "sepia\naccent 12345\naccent +12345\n light \naccent zzzzzz\n";
+        let strange =
+            "sepia\naccent 12345\naccent +12345\n light \naccent zzzzzz\ncorners oval\nline none\n";
         let light = Look {
             light: true,
             ..Look::default()

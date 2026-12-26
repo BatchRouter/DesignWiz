@@ -6,9 +6,9 @@
 //! lets people resize it from every edge.
 
 use egui::{
-    Area, Color32, Context, CornerRadius, CursorIcon, Id, Order, Painter, PointerButton, Rect,
-    ResizeDirection, Sense, Stroke, StrokeKind, Ui, Vec2, ViewportBuilder, ViewportCommand,
-    WidgetInfo, WidgetType, pos2, vec2,
+    Area, Color32, Context, CursorIcon, Id, Order, Painter, PointerButton, Rect, ResizeDirection,
+    Sense, Stroke, StrokeKind, Ui, Vec2, ViewportBuilder, ViewportCommand, WidgetInfo, WidgetType,
+    pos2, vec2,
 };
 
 use crate::Palette;
@@ -42,8 +42,11 @@ pub fn outline(palette: &Palette, in_use: bool) -> Color32 {
 }
 
 /// Leaves the system's title bar out. The app's header takes its place.
+///
+/// [`crate::start`] knows such a window by its shadow. A later window of an app
+/// goes through [`crate::start::fit`] when its size is set.
 pub fn frameless(builder: ViewportBuilder) -> ViewportBuilder {
-    builder.with_decorations(false)
+    builder.with_decorations(false).with_has_shadow(true)
 }
 
 fn maximized(ui: &Ui) -> bool {
@@ -169,28 +172,18 @@ fn paint(painter: &Painter, rect: Rect, near: f32, control: Control, palette: &P
     }
 }
 
-/// Resizes the window from its edges and corners and draws a thin outline.
+/// Resizes the window from its edges and corners, draws the line around it and
+/// makes its corners round as the person chose, see [`crate::frame`].
 pub fn edges(ui: &Ui) {
+    crate::frame::show(ui);
     let (window, fixed) = ui.input(|input| {
         let viewport = input.viewport();
         let filled = viewport.maximized == Some(true) || viewport.fullscreen == Some(true);
-        (input.viewport_rect(), filled)
+        (input.content_rect(), filled)
     });
     if fixed {
         return;
     }
-    let palette = crate::palette(ui.ctx());
-    ui.ctx()
-        .layer_painter(egui::LayerId::new(
-            Order::Foreground,
-            Id::new("wiz-window-outline"),
-        ))
-        .rect_stroke(
-            window,
-            CornerRadius::ZERO,
-            Stroke::new(1.0_f32, outline(&palette, in_use(ui.ctx()))),
-            StrokeKind::Inside,
-        );
     for (index, (rect, direction, cursor)) in zones(window).into_iter().enumerate() {
         Area::new(Id::new(("wiz-window-edge", index)))
             .order(Order::Foreground)
