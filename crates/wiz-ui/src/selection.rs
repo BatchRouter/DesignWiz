@@ -8,10 +8,9 @@ use egui::{
 };
 
 use crate::motion::{self, Speed};
+use crate::tokens::{CONTROL_MARK as MARK_HEIGHT, CONTROL_SWITCH_WIDTH as SWITCH_WIDTH};
 use crate::{CONTROL_HEIGHT, control::Touch, fonts, palette::blend};
 
-const MARK_HEIGHT: f32 = 18.0;
-const SWITCH_WIDTH: f32 = 34.0;
 const LABEL_GAP: f32 = crate::metrics::GAP;
 const PADDING: f32 = 4.0;
 

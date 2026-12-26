@@ -12,10 +12,7 @@ use crate::{
     palette::{Palette, blend},
 };
 
-/// Corner radius of a control.
-pub(crate) const RADIUS: u8 = 7;
-/// Corner radius of what holds controls, as `settings_card` has it.
-pub(crate) const PANEL_RADIUS: u8 = 9;
+pub(crate) use crate::tokens::{CORNER_CONTROL as RADIUS, CORNER_PANEL as PANEL_RADIUS};
 /// Space before an icon in a control.
 pub(crate) const ICON_PADDING: f32 = 10.0;
 

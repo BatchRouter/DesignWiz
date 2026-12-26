@@ -9,7 +9,6 @@ use crate::control::{self, PANEL_RADIUS, RADIUS, Touch};
 use crate::{CONTROL_HEIGHT, button::Button, button::Role, fonts, metrics, palette::blend};
 
 const WIDTH: f32 = 360.0;
-const TITLE: f32 = 16.0;
 
 /// A title, a sentence or two and two answers. The rest of the window is dimmed
 /// and takes no clicks. The safe answer has the focus; Escape and a click
@@ -101,7 +100,7 @@ impl<'a> Dialog<'a> {
     /// Returns the two buttons.
     fn contents(&self, ui: &mut Ui, width: f32) -> (Response, Response) {
         let palette = crate::palette(ui.ctx());
-        let title = control::line(ui, self.title, TITLE, fonts::HEADING, width);
+        let title = control::line(ui, self.title, metrics::TITLE, fonts::HEADING, width);
         let elided = title.elided;
         let (rect, response) = ui.allocate_exact_size(vec2(width, title.size().y), Sense::hover());
         response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, self.title));

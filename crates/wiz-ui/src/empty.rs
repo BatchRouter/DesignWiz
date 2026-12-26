@@ -12,7 +12,6 @@ use crate::icons::{self, Icon};
 use crate::{CONTROL_HEIGHT, fonts, metrics};
 
 const ICON: f32 = 48.0;
-const TITLE: f32 = 16.0;
 const WIDTH: f32 = 320.0;
 const GAP: f32 = metrics::SPACE[1];
 
@@ -64,7 +63,7 @@ impl<'a> Empty<'a> {
         let palette = crate::palette(ui.ctx());
         let available = ui.available_width();
         let width = WIDTH.min(available);
-        let title = control::line(ui, self.title, TITLE, fonts::HEADING, available);
+        let title = control::line(ui, self.title, metrics::TITLE, fonts::HEADING, available);
         let font = fonts::font(ui.ctx(), metrics::BODY, fonts::REGULAR);
         let mut job = LayoutJob::default();
         job.append(self.sentence, 0.0, TextFormat::simple(font, palette.muted));

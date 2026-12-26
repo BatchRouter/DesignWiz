@@ -10,12 +10,12 @@ pub const TEXT: Color32 = Color32::from_rgb(235, 239, 244);
 pub const MUTED: Color32 = Color32::from_rgb(142, 154, 171);
 pub const ACCENT: Color32 = Color32::from_rgb(111, 226, 189);
 
-pub const CONTROL_HEIGHT: f32 = 32.0;
+pub use tokens::CONTROL_HEIGHT;
 
 /// Shared logical sizes. Use points in egui and CSS pixels on the web.
 pub mod metrics {
     /// Ordered spacing scale, from icon insets through section breaks.
-    pub const SPACE: [f32; 9] = [4., 8., 12., 16., 20., 24., 32., 40., 48.];
+    pub const SPACE: [f32; 9] = crate::tokens::SPACE;
     /// Inline gap between a control and its label.
     pub const GAP: f32 = SPACE[1];
     /// Horizontal padding for a standard action.
@@ -25,9 +25,15 @@ pub mod metrics {
     /// Space between related groups.
     pub const SECTION_GAP: f32 = SPACE[5];
     /// Body text and action labels share the same type size.
-    pub const BODY: f32 = 14.;
+    pub const BODY: f32 = crate::tokens::BODY;
     /// Small labels and help text.
-    pub const CAPTION: f32 = 12.;
+    pub const CAPTION: f32 = crate::tokens::CAPTION;
+    /// The title of a question or of an empty page.
+    pub const TITLE: f32 = crate::tokens::TITLE;
+    /// Corners of a button, a field or a row.
+    pub const CONTROL_CORNER: u8 = crate::tokens::CORNER_CONTROL;
+    /// Corners of a card, a menu or a dialog.
+    pub const PANEL_CORNER: u8 = crate::tokens::CORNER_PANEL;
 }
 
 pub fn text_edit<'a>(ui: &egui::Ui, text: &'a mut String) -> egui::TextEdit<'a> {
@@ -103,7 +109,13 @@ fn style(palette: &Palette) -> egui::Style {
         &mut style.visuals.widgets.hovered,
         &mut style.visuals.widgets.active,
     ] {
-        state.corner_radius = CornerRadius::same(7);
+        state.corner_radius = CornerRadius::same(tokens::CORNER_CONTROL);
+    }
+    for (shadow, (offset, blur)) in [
+        (&mut style.visuals.popup_shadow, tokens::POPUP_SHADOW),
+        (&mut style.visuals.window_shadow, tokens::WINDOW_SHADOW),
+    ] {
+        (shadow.offset, shadow.blur, shadow.spread) = (offset, blur, 0);
     }
     style.spacing.item_spacing = vec2(metrics::GAP, metrics::GAP);
     style.spacing.button_padding = vec2(metrics::ACTION_PADDING, 7.0);
@@ -223,6 +235,7 @@ pub mod tabs;
 pub mod theme;
 pub mod tile;
 pub mod toast;
+mod tokens;
 pub mod tooltip;
 pub mod transfer;
 pub mod watch;

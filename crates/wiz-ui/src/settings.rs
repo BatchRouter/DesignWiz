@@ -10,11 +10,15 @@ use egui::{
     WidgetType, vec2,
 };
 
-use crate::{CONTROL_HEIGHT, control::Touch, motion::Speed};
+use crate::{
+    CONTROL_HEIGHT,
+    control::{PANEL_RADIUS, RADIUS, Touch},
+    motion::Speed,
+    tokens,
+};
 
 /// Width of the page sidebar, unless the name of a page needs more.
 pub const SIDEBAR_WIDTH: f32 = 196.0;
-const CARD_RADIUS: u8 = 9;
 /// Between the edge of the sidebar and what is in it.
 const SIDEBAR_MARGIN: i8 = 8;
 /// Between the name of a page and the right end of its row.
@@ -139,7 +143,7 @@ pub fn grouped_settings_view<R>(
             let side = side(ui, place.unwrap_or_default());
             let entered = crate::motion::enter(ui.ctx(), "wiz_settings_page", current.id);
             crate::motion::show(ui, entered, vec2(side * FAR, 0.0), |ui| {
-                ui.label(RichText::new(current.title).size(19.0).strong());
+                ui.label(RichText::new(current.title).size(tokens::PAGE).strong());
                 ui.add_space(4.0);
                 egui::ScrollArea::vertical()
                     .id_salt(("wiz_settings_page", current.id))
@@ -205,7 +209,7 @@ fn sidebar(
     Frame::new()
         .fill(palette.bg)
         .stroke(Stroke::new(1.0_f32, palette.line))
-        .corner_radius(CornerRadius::same(CARD_RADIUS))
+        .corner_radius(CornerRadius::same(PANEL_RADIUS))
         .inner_margin(Margin::same(SIDEBAR_MARGIN))
         .show(ui, |ui| {
             ui.set_min_size(vec2(ui.available_width(), ui.available_height()));
@@ -335,7 +339,7 @@ fn sidebar(
 fn nav_mark(rect: Rect, palette: &crate::Palette) -> Shape {
     let bar = Rect::from_min_size(rect.min + vec2(0.0, 7.0), vec2(3.0, rect.height() - 14.0));
     Shape::Vec(vec![
-        Shape::rect_filled(rect, 7, palette.active),
+        Shape::rect_filled(rect, RADIUS, palette.active),
         Shape::rect_filled(bar, 2, palette.accent),
     ])
 }
@@ -386,12 +390,12 @@ fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response
         let painter = ui.painter();
         if !selected {
             // On the chosen page it would cover the mark.
-            painter.rect_filled(rect, 7, palette.surface.gamma_multiply(touch.near));
+            painter.rect_filled(rect, RADIUS, palette.surface.gamma_multiply(touch.near));
         }
         if response.has_focus() {
             painter.rect_stroke(
                 rect,
-                7,
+                RADIUS,
                 Stroke::new(1.0_f32, palette.accent),
                 StrokeKind::Inside,
             );
@@ -422,7 +426,7 @@ pub fn settings_card<R>(
     let inner = Frame::new()
         .fill(palette.surface)
         .stroke(Stroke::new(1.0_f32, palette.line))
-        .corner_radius(CornerRadius::same(CARD_RADIUS))
+        .corner_radius(CornerRadius::same(PANEL_RADIUS))
         .inner_margin(Margin::same(14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -584,8 +588,8 @@ pub fn shortcut_recorder(
         } else {
             Stroke::new(1.0_f32, palette.line)
         };
-        painter.rect_filled(rect, 7, palette.bg);
-        painter.rect_stroke(rect, 7, stroke, StrokeKind::Inside);
+        painter.rect_filled(rect, RADIUS, palette.bg);
+        painter.rect_stroke(rect, RADIUS, stroke, StrokeKind::Inside);
         let color = if !enabled || (recorder.recording && held.is_none()) {
             palette.muted
         } else {

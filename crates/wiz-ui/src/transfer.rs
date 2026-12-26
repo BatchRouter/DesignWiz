@@ -10,6 +10,7 @@ use egui::{
     WidgetInfo, WidgetType, epaint, pos2, vec2,
 };
 
+use crate::control::RADIUS;
 use crate::{Button, Icon, fonts, icons, motion, palette, palette::blend};
 
 /// What is done and what there is in all, of files and of bytes.
@@ -321,7 +322,7 @@ impl Transfer<'_> {
         let (rect, response) =
             ui.allocate_exact_size(vec2(ui.available_width(), 104.0), Sense::hover());
         let painter = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
-        painter.rect_filled(rect, CornerRadius::same(7), colors.surface);
+        painter.rect_filled(rect, CornerRadius::same(RADIUS), colors.surface);
         // The scale grows in clean steps and glides there, so the line does not jump.
         let top = clean_top(self.speed.peak);
         let shown = motion::number(

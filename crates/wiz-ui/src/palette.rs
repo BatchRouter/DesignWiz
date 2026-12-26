@@ -1,7 +1,9 @@
-//! Product colour tokens, matching the `data-wiz-product` palettes in
-//! `presentation/wiz-shell.css`.
+//! The colours of each product, from the same `tokens.json` as the
+//! `data-wiz-product` palettes of the web styles.
 
 use egui::Color32;
+
+use crate::tokens;
 
 /// A Wiz product, as named on its website and in its app header.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -117,42 +119,19 @@ impl Product {
     }
 
     pub const fn palette(self) -> Palette {
-        match self {
-            Self::CoreWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
-            Self::ShellWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
-            Self::StartWiz => Palette::new(0x171916, 0x242720, 0x494637, 0xcecbb8, 0xf7d56f),
-            Self::KeyWiz => Palette::new(0x171916, 0x242720, 0x494637, 0xcecbb8, 0xf7d56f),
-            Self::SpaceWiz => Palette::new(0x101818, 0x172121, 0x2a3b35, 0xa4b8af, 0x78e7bb),
-            Self::FileWiz => Palette::new(0x101818, 0x172121, 0x2a3b35, 0xa4b8af, 0x78e7bb),
-            Self::SearchWiz => Palette::new(0x11151c, 0x171c25, 0x2d3643, 0xacbbca, 0x6fe2bd),
-            Self::CopyWiz => Palette::new(0x17130e, 0x201a12, 0x3d3224, 0xd2c3ad, 0xffc46b),
-            Self::ZipWiz => Palette::new(0x0e1a20, 0x13252a, 0x2e5056, 0xb3cfd0, 0x57dcca),
-            Self::McpWiz => Palette::new(0x0c1421, 0x111c2c, 0x334968, 0xadbed7, 0x8ab8ff),
-            Self::DiskWiz => Palette::new(0x101b23, 0x182833, 0x315062, 0xb0cad4, 0x6ed3f0),
-            Self::ApiWiz => Palette::new(0x101c20, 0x17292c, 0x335256, 0xb2cbcb, 0x73e3ec),
-            Self::GrepWiz => Palette::new(0x1d1613, 0x2a211c, 0x553b2f, 0xd4bab0, 0xffa97e),
-            Self::HashWiz => Palette::new(0x1d1a11, 0x2a2517, 0x544730, 0xd4c9a9, 0xf7d56f),
-            Self::WatchWiz => Palette::new(0x1e1518, 0x2b1d23, 0x52363d, 0xd4b9bd, 0xf79a9a),
-            Self::BenchWiz => Palette::new(0x131b14, 0x1e2a20, 0x39543d, 0xb9cbb4, 0x9bdc91),
-            Self::DocWiz => Palette::new(0x101820, 0x192630, 0x30404e, 0xafc2cf, 0x82c9ff),
-            Self::ExeWiz => Palette::new(0x0e1a20, 0x13252a, 0x2e5056, 0xb3cfd0, 0x57dcca),
-            Self::StoreWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
-            Self::TaskWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
-            Self::BootWiz => Palette::new(0x1d1613, 0x2a211c, 0x553b2f, 0xd4bab0, 0xffa97e),
-            Self::SortWiz => Palette::new(0x0e1a20, 0x13252a, 0x2e5056, 0xb3cfd0, 0x57dcca),
-            Self::LoginWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
-        }
+        let (_, [bg, panel, line, muted, accent]) = tokens::PALETTES[self as usize];
+        Palette::new(bg, panel, line, muted, accent)
     }
 }
 
 /// For what removes something and for failures, on a dark background. It is the
 /// same in every app, so that people know it. [`Palette::danger`] also fits the
 /// light look.
-pub const DANGER: Color32 = Color32::from_rgb(0xf7, 0x9a, 0x9a);
+pub const DANGER: Color32 = hex(tokens::DANGER_COLOR);
 
 /// For what needs a look and has not failed, on a dark background. The same in
 /// every app too. [`Palette::warning`] also fits the light look.
-pub const WARNING: Color32 = Color32::from_rgb(0xf2, 0xc6, 0x7c);
+pub const WARNING: Color32 = hex(tokens::WARNING_COLOR);
 
 /// The colours one app draws with. `bg`, `panel`, `line`, `muted` and `accent`
 /// come from the product's website palette; the rest are derived from them.
@@ -186,8 +165,8 @@ pub struct Palette {
     pub light: bool,
 }
 
-const TEXT: u32 = 0xf1f5f7;
-const INK: u32 = 0x101818;
+const TEXT: u32 = tokens::TEXT_COLOR;
+const INK: u32 = tokens::INK_COLOR;
 
 impl Palette {
     /// The palette the original `wiz_ui` constants describe, kept so
@@ -209,7 +188,7 @@ impl Palette {
     };
 
     const fn new(bg: u32, panel: u32, line: u32, muted: u32, accent: u32) -> Self {
-        let surface = mix(panel, line, 35);
+        let surface = mix(panel, line, tokens::SURFACE_PART);
         Self {
             bg: hex(bg),
             panel: hex(panel),
@@ -219,8 +198,8 @@ impl Palette {
             muted: hex(muted),
             accent: hex(accent),
             ink: hex(INK),
-            hover: mix(to_hex(surface), accent, 12),
-            active: mix(to_hex(surface), accent, 22),
+            hover: mix(to_hex(surface), accent, tokens::HOVER_PART),
+            active: mix(to_hex(surface), accent, tokens::ACTIVE_PART),
             danger: DANGER,
             warning: WARNING,
             light: false,
@@ -452,6 +431,12 @@ pub fn blend(from: Color32, to: Color32, t: f32) -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_product_has_its_own_line_in_the_table() {
+        let names = tokens::PALETTES.map(|(name, _)| name);
+        assert_eq!(names, Product::ALL.map(Product::key));
+    }
 
     #[test]
     fn derived_fills_sit_between_panel_and_accent() {

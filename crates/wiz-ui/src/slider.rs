@@ -8,10 +8,9 @@ use egui::{
     lerp, pos2, remap_clamp, vec2,
 };
 
+use crate::tokens::{CONTROL_SLIDER_KNOB as KNOB, CONTROL_SLIDER_RAIL as RAIL};
 use crate::{CONTROL_HEIGHT, motion, motion::Speed, palette::blend};
 
-const RAIL: f32 = 6.0;
-const KNOB: f32 = 8.0;
 const FIELD: f32 = 68.0;
 
 /// Drag it, click on it, or use the arrow keys.
