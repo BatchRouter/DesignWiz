@@ -235,22 +235,23 @@ pub(crate) fn show(ui: &Ui) {
     if waits {
         context.request_repaint_after(Duration::from_millis(50));
     }
-    if filled {
-        return;
-    }
     let radius = match cut {
         Cut::Nobody => 0,
         Cut::System | Cut::Us => choice.corners.radius(),
     };
-    if cut == Cut::Us {
-        context.with_plugin(|frames: &mut Frames| {
-            frames.edge = Some(Edge {
-                window,
-                radius,
-                ground: palette.bg,
-                shadow: window != whole,
-            });
+    // The window itself has no color, so an app that leaves a place empty needs
+    // the ground in every window, whoever cuts its corners.
+    let ours = cut == Cut::Us && !filled;
+    context.with_plugin(|frames: &mut Frames| {
+        frames.edge = Some(Edge {
+            window,
+            radius: if ours { radius } else { 0 },
+            ground: palette.bg,
+            shadow: ours && window != whole,
         });
+    });
+    if filled {
+        return;
     }
     let line = Stroke::new(
         choice.line.width(),
@@ -448,6 +449,31 @@ mod tests {
             assert!(line.width() >= 1.0, "there is always a line");
         }
         assert_eq!(Corners::from_key("oval"), None);
+    }
+
+    #[test]
+    fn an_app_that_leaves_a_place_empty_shows_the_ground_there() {
+        let whole = Rect::from_min_size(egui::Pos2::ZERO, vec2(400.0, 300.0));
+        for maximized in [false, true] {
+            let context = Context::default();
+            follow(&context);
+            let mut input = RawInput {
+                screen_rect: Some(whole),
+                ..RawInput::default()
+            };
+            input
+                .viewports
+                .entry(ViewportId::ROOT)
+                .or_default()
+                .maximized = Some(maximized);
+            let output = context.run_ui(input, |ui| show(ui));
+            let Shape::Rect(ground) = &output.shapes[0].shape else {
+                panic!("maximized {maximized}: no ground");
+            };
+            assert_eq!(ground.rect, whole, "maximized {maximized}");
+            assert_eq!(ground.fill, crate::palette(&context).bg);
+            assert_eq!(ground.corner_radius, CornerRadius::ZERO);
+        }
     }
 
     /// Runs one window with a shadow as on X11.
