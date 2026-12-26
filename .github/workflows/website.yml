@@ -1,0 +1,25 @@
+name: Shared website files
+
+on:
+  push:
+    branches: [dev, main]
+    paths: &paths ['website/**', 'marks/**', 'icons/svg/**', 'fonts/Inter-LICENSE.txt', '.github/workflows/website.yml']
+  pull_request:
+    branches: [dev, main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Website files and analytics consent
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s website -p 'test_*.py'
+      - run: node --test website/analytics/wiz-analytics.test.mjs

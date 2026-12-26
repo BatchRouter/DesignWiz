@@ -65,6 +65,10 @@ The Apps collection includes ChatGPT, Steam, Claude, Slack, Chrome, Discord, Doc
 
 ShellWiz checks Windows app identities, executable names and known shortcut labels locally. Unrecognized apps keep their native artwork when available. Choose native icons in ShellWiz settings to switch back. The downloadable pack includes a separate SVG and multi-size ICO for each design.
 
+### Build a product website
+
+The styles, header, footer, font and analytics control of the Wiz product websites are in [website](website/README.md). The same page shows how to see a website from an app's checkout.
+
 ### Use the product marks
 
 The 25 Wiz product icons are part of Wiz Sunset. Download their SVGs from the [product gallery](https://batchrouter.github.io/DesignWiz/#marks) or import them through your bundler.

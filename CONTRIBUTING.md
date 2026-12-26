@@ -23,4 +23,6 @@ node gallery.mjs ../CoreWiz
 
 Include the affected component and theme in the pull request. Shared Rust controls belong in [CoreWiz](https://github.com/BatchRouter/CoreWiz).
 
+A change in [website](website/README.md) reaches every product website. Run its two checks and build one website with it.
+
 Contributions are covered by the [project license](LICENSE). Please follow our [code of conduct](CODE_OF_CONDUCT.md).
