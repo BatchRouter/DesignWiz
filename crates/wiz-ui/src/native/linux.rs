@@ -14,13 +14,12 @@ use x11rb::{
     wrapper::ConnectionExt as _,
 };
 
-use crate::frame::{Cut, Wanted};
+use crate::frame::{Cut, Known, Wanted};
 
 x11rb::atom_manager! {
     Atoms: AtomsCookie {
         _NET_SUPPORTED,
         _NET_CLIENT_LIST,
-        _NET_WM_NAME,
         _NET_WM_PID,
         _GTK_FRAME_EXTENTS,
     }
@@ -90,8 +89,9 @@ pub(crate) struct Window(u32);
 impl Window {
     /// Also finds a window that is not shown yet and one inside the frame of a
     /// window manager.
-    pub(crate) fn find(title: &str, taken: &[usize]) -> Option<Self> {
+    pub(crate) fn find(known: Known<'_>) -> Option<Self> {
         let server = server()?;
+        let place = known.place?;
         let connection = &server.connection;
         let mut all = numbers(
             connection,
@@ -107,8 +107,8 @@ impl Window {
             all.extend(tree.children);
         }
         all.into_iter()
-            .filter(|window| !taken.contains(&(*window as usize)))
-            .find(|window| server.is_ours(*window) && server.title(*window) == title.as_bytes())
+            .filter(|window| !known.taken.contains(&(*window as usize)))
+            .find(|window| server.is_ours(*window) && server.is_at(*window, place))
             .map(Self)
     }
 
@@ -134,20 +134,23 @@ impl Server {
         numbers(&self.connection, window, self.atoms._NET_WM_PID, kind) == [std::process::id()]
     }
 
-    fn title(&self, window: u32) -> Vec<u8> {
-        self.connection
-            .get_property(
-                false,
-                window,
-                self.atoms._NET_WM_NAME,
-                AtomEnum::ANY,
-                0,
-                1024,
-            )
-            .ok()
-            .and_then(|cookie| cookie.reply().ok())
-            .map(|reply| reply.value)
-            .unwrap_or_default()
+    /// egui counts in points, so the last pixel can be lost on the way.
+    fn is_at(&self, window: u32, place: egui::Rect) -> bool {
+        let found = || -> Result<egui::Rect, x11rb::errors::ReplyError> {
+            let size = self.connection.get_geometry(window)?;
+            let corner = self
+                .connection
+                .translate_coordinates(window, self.root, 0, 0)?;
+            let (size, corner) = (size.reply()?, corner.reply()?);
+            Ok(egui::Rect::from_min_size(
+                egui::pos2(corner.dst_x.into(), corner.dst_y.into()),
+                egui::vec2(size.width.into(), size.height.into()),
+            ))
+        };
+        found().is_ok_and(|found| {
+            let (one, other) = (found.min - place.min, found.max - place.max);
+            one.abs().max_elem() <= 2.0 && other.abs().max_elem() <= 2.0
+        })
     }
 
     /// How wide the shadow is, and that a click on it is for what is below.

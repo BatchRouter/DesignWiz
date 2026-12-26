@@ -12,7 +12,7 @@ use windows_sys::Win32::{
 };
 use windows_sys::core::BOOL;
 
-use crate::frame::{Corners, Cut, Wanted};
+use crate::frame::{Corners, Cut, Known, Wanted};
 
 pub(crate) struct Window(HWND);
 
@@ -42,10 +42,10 @@ unsafe extern "system" fn visit(window: HWND, search: LPARAM) -> BOOL {
 
 impl Window {
     /// All windows of eframe belong to the thread that draws them.
-    pub(crate) fn find(title: &str, taken: &[usize]) -> Option<Self> {
+    pub(crate) fn find(known: Known<'_>) -> Option<Self> {
         let mut search = Search {
-            title: title.encode_utf16().take(255).collect(),
-            taken,
+            title: known.title.encode_utf16().take(255).collect(),
+            taken: known.taken,
             found: None,
         };
         // SAFETY: `visit` runs only during this call.

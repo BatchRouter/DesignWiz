@@ -1,6 +1,7 @@
 //! What each system does for the edges of a window. eframe gives no handle of
-//! the later windows of an app, so a window is found by its title among those
-//! of this program.
+//! the later windows of an app, so a window is found among those of this
+//! program: by its title on Windows, and by its place on X11, where winit does
+//! not know the title.
 
 #[cfg(all(feature = "window", target_os = "linux"))]
 #[path = "native/linux.rs"]

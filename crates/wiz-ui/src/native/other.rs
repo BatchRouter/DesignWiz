@@ -1,12 +1,12 @@
 //! macOS, and apps that open their window without [`crate::start`].
 
-use crate::frame::{Cut, Wanted};
+use crate::frame::{Cut, Known, Wanted};
 
 /// Never made here.
 pub(crate) enum Window {}
 
 impl Window {
-    pub(crate) fn find(_title: &str, _taken: &[usize]) -> Option<Self> {
+    pub(crate) fn find(_known: Known<'_>) -> Option<Self> {
         None
     }
 

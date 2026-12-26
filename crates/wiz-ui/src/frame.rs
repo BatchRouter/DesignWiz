@@ -112,6 +112,19 @@ pub(crate) struct Wanted {
     pub size: [u32; 2],
 }
 
+/// How a window is told from the others of this program.
+#[derive(Clone, Copy)]
+#[cfg_attr(not(feature = "window"), expect(dead_code))]
+pub(crate) struct Known<'a> {
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub title: &'a str,
+    /// Its contents on the screen, in pixels.
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    pub place: Option<Rect>,
+    /// These are other ones.
+    pub taken: &'a [usize],
+}
+
 /// Space around a window for the shadow, where we have to draw it.
 pub(crate) const ROOM: f32 = tokens::FRAME_ROOM;
 
@@ -155,10 +168,11 @@ fn filled(input: &RawInput) -> bool {
 /// Draws the line around the window and has its corners cut. For each frame.
 pub(crate) fn show(ui: &Ui) {
     let context = ui.ctx();
-    let (id, title, whole, window, scale, filled) = context.input(|input| {
+    let (id, title, place, whole, window, scale, filled) = context.input(|input| {
         (
             input.raw.viewport_id,
             input.viewport().title.clone(),
+            input.viewport().inner_rect,
             input.viewport_rect(),
             input.content_rect(),
             input.pixels_per_point,
@@ -195,7 +209,11 @@ pub(crate) fn show(ui: &Ui) {
         });
         if own.native.is_none() && own.tries < TRIES {
             own.tries += 1;
-            own.native = crate::native::Window::find(title, &taken);
+            own.native = crate::native::Window::find(Known {
+                title,
+                place: place.map(|place| place * scale),
+                taken: &taken,
+            });
         }
         if let Some(native) = &own.native
             && own.wanted != Some(wanted)
