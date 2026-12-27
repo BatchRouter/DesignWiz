@@ -2,13 +2,20 @@
 
 use egui::{
     Align, Context, CornerRadius, EventFilter, FocusDirection, Frame, Id, Key, Label, Layout,
-    Margin, Modal, Modifiers, Response, RichText, ScrollArea, Sense, Stroke, Ui, WidgetInfo,
-    WidgetType, pos2, text_edit::TextEditState, vec2,
+    Margin, Modal, Modifiers, Rect, Response, RichText, ScrollArea, Sense, Stroke, Ui, Vec2,
+    WidgetInfo, WidgetType, pos2, text_edit::TextEditState, vec2,
 };
 
-use crate::control::{self, PANEL_RADIUS, RADIUS, Touch};
+use crate::control::{self, ICON_PADDING, PANEL_RADIUS, RADIUS, Touch};
 use crate::{
-    CONTROL_HEIGHT, button::Button, button::Role, fonts, metrics, notice::Notice, palette::blend,
+    CONTROL_HEIGHT,
+    button::Button,
+    button::Role,
+    fonts,
+    icons::{self, Icon},
+    metrics,
+    notice::Notice,
+    palette::blend,
 };
 
 const WIDTH: f32 = 360.0;
@@ -54,6 +61,7 @@ pub struct Dialog<'a> {
     yes: &'a str,
     no: &'a str,
     danger: bool,
+    icon: Option<Icon>,
     width: f32,
     ready: bool,
     error: Option<&'a str>,
@@ -69,6 +77,7 @@ impl<'a> Dialog<'a> {
             yes: "OK",
             no: "Cancel",
             danger: false,
+            icon: None,
             width: WIDTH,
             ready: true,
             error: None,
@@ -89,7 +98,16 @@ impl<'a> Dialog<'a> {
         self
     }
 
-    /// Draws the answer that does it in the danger color.
+    /// An icon before the words of the answer that does it. The answer keeps
+    /// its name.
+    pub fn icon(mut self, icon: Icon) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// Draws the answer that does it in the danger color, with a warning
+    /// triangle unless [`Dialog::icon`] gives another: some palettes have an
+    /// accent as red as that, so the color is not the only sign.
     pub fn danger(mut self) -> Self {
         self.danger = true;
         self
@@ -212,12 +230,14 @@ impl<'a> Dialog<'a> {
             crate::tooltip(response, self.title);
         }
 
-        let needed: f32 = [self.yes, self.no]
-            .map(|label| {
+        let icon = self.icon.or(self.danger.then_some(Icon::Warning));
+        let needed: f32 = [(self.yes, icon), (self.no, None)]
+            .map(|(label, icon)| {
                 control::line(ui, label, metrics::BODY, fonts::BRAND, f32::INFINITY)
                     .size()
                     .x
-                    + 2.0 * metrics::ACTION_PADDING
+                    + before_words(icon)
+                    + metrics::ACTION_PADDING
             })
             .iter()
             .sum();
@@ -263,10 +283,11 @@ impl<'a> Dialog<'a> {
 
         let yes = |ui: &mut Ui| {
             let ready = self.ready && !self.busy;
-            if self.danger {
-                ui.add_enabled(ready, |ui: &mut Ui| danger_button(ui, self.yes))
-            } else {
-                ui.add_enabled(ready, Button::new(Role::Primary, None, self.yes))
+            match icon {
+                Some(icon) if self.danger => {
+                    ui.add_enabled(ready, |ui: &mut Ui| danger_button(ui, icon, self.yes))
+                }
+                _ => ui.add_enabled(ready, Button::new(Role::Primary, icon, self.yes)),
             }
         };
         let no = |ui: &mut Ui| {
@@ -384,12 +405,21 @@ fn hold_focus(context: &Context, yes: &Response, no: &Response) {
     }
 }
 
-fn danger_button(ui: &mut Ui, label: &str) -> Response {
+/// From the left edge of a button to its words, as [`Button`] has it.
+fn before_words(icon: Option<Icon>) -> f32 {
+    match icon {
+        Some(_) => ICON_PADDING + icons::SIZE + metrics::GAP,
+        None => metrics::ACTION_PADDING,
+    }
+}
+
+fn danger_button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
     let palette = crate::palette(ui.ctx());
-    let room = ui.available_width() - 2.0 * metrics::ACTION_PADDING;
+    let before = before_words(Some(icon));
+    let room = ui.available_width() - before - metrics::ACTION_PADDING;
     let galley = control::line(ui, label, metrics::BODY, fonts::BRAND, room);
     let size = vec2(
-        galley.size().x + 2.0 * metrics::ACTION_PADDING,
+        before + galley.size().x + metrics::ACTION_PADDING,
         CONTROL_HEIGHT,
     );
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
@@ -410,8 +440,16 @@ fn danger_button(ui: &mut Ui, label: &str) -> Response {
     if response.has_focus() {
         control::focus_ring(painter, rect, &palette);
     }
+    let place = Rect::from_center_size(
+        pos2(
+            rect.left() + ICON_PADDING + icons::SIZE * 0.5,
+            rect.center().y,
+        ),
+        Vec2::splat(icons::SIZE),
+    );
+    icons::paint(painter, place, icon, ink, ink);
     let at = pos2(
-        rect.left() + metrics::ACTION_PADDING,
+        rect.left() + before,
         rect.center().y - galley.size().y * 0.5,
     );
     painter.galley(at, galley, ink);
@@ -746,5 +784,34 @@ mod tests {
             ((bounds.x0 + bounds.x1) * 0.5 / scale) as f32,
             ((bounds.y0 + bounds.y1) * 0.5 / scale) as f32,
         )
+    }
+
+    #[test]
+    fn a_dangerous_yes_has_an_icon_besides_its_color_and_keeps_its_name() {
+        let place = |dialog: fn(Dialog<'static>) -> Dialog<'static>| {
+            let context = context();
+            let mut draw = |ui: &mut Ui| {
+                dialog(Dialog::new("Remove it?", "It goes away.").yes("Remove")).show(ui.ctx())
+            };
+            for _ in 0..3 {
+                frame(&context, vec![], &mut draw);
+            }
+            let output = frame_at(&context, None, vec![], &mut draw).1;
+            let bounds = node(&output, "Remove").bounds().expect("a place");
+            let lines = output
+                .shapes
+                .iter()
+                .filter(|shape| matches!(shape.shape, egui::Shape::Path(_)))
+                .count();
+            ((bounds.x1 - bounds.x0) as f32, lines)
+        };
+        let plain = place(|dialog| dialog);
+        let danger = place(Dialog::danger);
+        let binned = place(|dialog| dialog.danger().icon(Icon::Trash));
+        let ordinary = place(|dialog| dialog.icon(Icon::Trash));
+        assert_eq!(plain.1, 0, "no icon on an ordinary yes");
+        assert!(danger.1 > 0 && binned.1 > 0 && danger.1 != binned.1);
+        assert!(danger.0 > plain.0 && ordinary.0 == danger.0);
+        assert_eq!(binned.0, danger.0);
     }
 }
