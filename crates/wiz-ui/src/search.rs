@@ -14,8 +14,9 @@ use crate::{CONTROL_HEIGHT, metrics};
 const LEAST: f32 = 96.0;
 
 /// A search icon, the words that are searched for and, while there are any, a
-/// button that clears them. The icon is left out where it would cut the hint. Escape clears them too, and leaves the field when
-/// there is nothing left to clear.
+/// button that clears them. Escape clears them too, and leaves the field when
+/// there is nothing left to clear. The icon is left out where it would cut the
+/// hint.
 ///
 /// The response is the text field's: `changed` is true when the words changed,
 /// by typing or clearing. `hint` shows while the field is empty and names it

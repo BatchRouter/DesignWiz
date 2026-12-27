@@ -503,7 +503,7 @@ fn clean_top(speed: f64) -> f64 {
 /// Such as "3.2 GB".
 pub fn size(bytes: u64) -> String {
     let (mut value, mut unit) = (bytes as f64, "B");
-    for next in ["KB", "MB", "GB", "TB", "PB"] {
+    for next in ["kB", "MB", "GB", "TB", "PB"] {
         // 999.6 would be written as 1000.
         if value < 999.5 {
             break;
