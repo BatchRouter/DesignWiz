@@ -2,20 +2,21 @@
 //!
 //! Settings are grouped into pages. A sidebar lists the pages under a search
 //! box, and the selected page fills the space beside it. Each page groups
-//! related controls in cards. Apps keep their own pages, wording and logic.
+//! related controls under a title. Nothing has a box around it: empty space
+//! holds the groups apart. Apps keep their own pages, wording and logic.
 
 use std::io;
 
 use egui::{
-    Align, Context, CornerRadius, Event, Frame, Id, Key, KeyboardShortcut, Layout, Margin,
-    ModifierNames, Modifiers, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui,
-    UiBuilder, Vec2, WidgetInfo, WidgetType, vec2,
+    Align, Context, Event, Id, Key, KeyboardShortcut, Layout, ModifierNames, Modifiers, Painter,
+    Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2, WidgetInfo,
+    WidgetType, vec2,
 };
 
 use crate::{
     CONTROL_HEIGHT,
     button::Button,
-    control::{self, PANEL_RADIUS, RADIUS, Touch},
+    control::{self, RADIUS, Touch},
     dialog, fonts,
     icons::Icon,
     metrics,
@@ -28,15 +29,20 @@ use crate::{
 
 /// Width of the page sidebar, unless the name of a page needs more.
 pub const SIDEBAR_WIDTH: f32 = 196.0;
-/// Between the edge of the sidebar and what is in it.
-const SIDEBAR_MARGIN: i8 = 8;
 /// Between the name of a page and the right end of its row.
 const NAME_END: f32 = 6.0;
+/// The picture before the name of a page, and the room after it.
+const PICTURE: f32 = 18.0;
+const PICTURE_GAP: f32 = 10.0;
+/// Between the sidebar and the page.
+const BESIDE: f32 = 16.0;
 /// The name above a group of pages.
 const GROUP_HEIGHT: f32 = 20.0;
 /// How far from its place a new page starts.
 const FAR: f32 = 32.0;
 const GROUP_TEXT: f32 = 11.5;
+/// Where the rows of the sidebar start.
+const START: f32 = 10.0;
 
 /// One page of settings.
 #[derive(Clone, Copy, Debug)]
@@ -123,6 +129,50 @@ pub fn grouped_settings_view<R>(
     groups: &[(&str, &[SettingsPage<'_>])],
     page: impl FnOnce(&mut Ui, &str) -> R,
 ) -> Option<R> {
+    SettingsView::new(groups).show(ui, state, page)
+}
+
+/// Draws the picture of the page with this ID into the place.
+type PagePicture<'a> = &'a dyn Fn(&Painter, Rect, &str);
+
+/// What [`grouped_settings_view`] draws, with more to choose.
+#[must_use = "Show it with `show`"]
+pub struct SettingsView<'a> {
+    groups: &'a [(&'a str, &'a [SettingsPage<'a>])],
+    pictures: Option<PagePicture<'a>>,
+}
+
+impl<'a> SettingsView<'a> {
+    pub fn new(groups: &'a [(&'a str, &'a [SettingsPage<'a>])]) -> Self {
+        Self {
+            groups,
+            pictures: None,
+        }
+    }
+
+    /// A small picture before the name of every page in the sidebar.
+    pub fn pictures(mut self, draw: PagePicture<'a>) -> Self {
+        self.pictures = Some(draw);
+        self
+    }
+
+    pub fn show<R>(
+        self,
+        ui: &mut Ui,
+        state: &mut SettingsState,
+        page: impl FnOnce(&mut Ui, &str) -> R,
+    ) -> Option<R> {
+        view(ui, state, self.groups, self.pictures, page)
+    }
+}
+
+fn view<R>(
+    ui: &mut Ui,
+    state: &mut SettingsState,
+    groups: &[(&str, &[SettingsPage<'_>])],
+    pictures: Option<PagePicture<'_>>,
+    page: impl FnOnce(&mut Ui, &str) -> R,
+) -> Option<R> {
     let pages: Vec<_> = groups
         .iter()
         .flat_map(|(_, pages)| *pages)
@@ -130,14 +180,14 @@ pub fn grouped_settings_view<R>(
         .collect();
     let pages = pages.as_slice();
     let palette = crate::palette(ui.ctx());
-    let width = sidebar_width(ui, groups);
+    let width = sidebar_width(ui, groups, pictures.is_some());
     let height = ui.available_height();
     let mut result = None;
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(vec2(width, height), Layout::top_down(Align::Min), |ui| {
-            sidebar(ui, state, groups, pages)
+            sidebar(ui, state, groups, pages, pictures)
         });
-        ui.add_space(6.0);
+        ui.add_space(BESIDE);
         let rest = vec2(ui.available_width(), height);
         ui.allocate_ui_with_layout(rest, Layout::top_down(Align::Min), |ui| {
             let visible: Vec<_> = pages.iter().filter(|p| p.matches(&state.query)).collect();
@@ -153,7 +203,7 @@ pub fn grouped_settings_view<R>(
             let entered = crate::motion::enter(ui.ctx(), "wiz_settings_page", current.id);
             crate::motion::show(ui, entered, vec2(side * FAR, 0.0), |ui| {
                 ui.label(RichText::new(current.title).size(tokens::PAGE).strong());
-                ui.add_space(4.0);
+                ui.add_space(metrics::SPACE[1]);
                 egui::ScrollArea::vertical()
                     .id_salt(("wiz_settings_page", current.id))
                     .auto_shrink([false, false])
@@ -182,30 +232,29 @@ fn side(ui: &Ui, place: usize) -> f32 {
 
 /// Wide enough for the longest name, also with larger text, as long as the
 /// page keeps two thirds.
-fn sidebar_width(ui: &Ui, groups: &[(&str, &[SettingsPage<'_>])]) -> f32 {
+fn sidebar_width(ui: &Ui, groups: &[(&str, &[SettingsPage<'_>])], pictures: bool) -> f32 {
     let room = ui.available_width();
     let usual = (room * 0.30).clamp(148.0, SIDEBAR_WIDTH);
     let font = egui::TextStyle::Body.resolve(ui.style());
     let mut widest = 0.0_f32;
-    for (group, pages) in groups {
+    for (_, pages) in groups {
         for page in *pages {
             let name = page.title.to_owned();
             let name = ui
                 .painter()
                 .layout_no_wrap(name, font.clone(), egui::Color32::PLACEHOLDER);
-            widest = widest.max(inset(!group.is_empty()) + name.size().x);
+            widest = widest.max(inset(pictures) + name.size().x);
         }
     }
-    // The frame has a line of one point on both sides.
-    let around = 2.0 * (f32::from(SIDEBAR_MARGIN) + 1.0) + NAME_END;
-    let needed = (widest + around).ceil() + 1.0;
+    // The name of the chosen page is bolder, and a little wider.
+    let needed = (widest * 1.06 + NAME_END).ceil() + 1.0;
     needed.min((room / 3.0).floor()).max(usual)
 }
 
-/// Where the name of a page starts. Those under the name of a group are set in
-/// a little.
-fn inset(grouped: bool) -> f32 {
-    if grouped { 18.0 } else { 12.0 }
+/// Where the name of a page starts.
+fn inset(picture: bool) -> f32 {
+    let before = if picture { PICTURE + PICTURE_GAP } else { 0.0 };
+    START + before
 }
 
 fn sidebar(
@@ -213,136 +262,127 @@ fn sidebar(
     state: &mut SettingsState,
     groups: &[(&str, &[SettingsPage<'_>])],
     pages: &[SettingsPage<'_>],
+    pictures: Option<PagePicture<'_>>,
 ) {
     let palette = crate::palette(ui.ctx());
-    Frame::new()
-        .fill(palette.bg)
-        .stroke(Stroke::new(1.0_f32, palette.line))
-        .corner_radius(CornerRadius::same(PANEL_RADIUS))
-        .inner_margin(Margin::same(SIDEBAR_MARGIN))
-        .show(ui, |ui| {
-            ui.set_min_size(vec2(ui.available_width(), ui.available_height()));
-            let id = ui.make_persistent_id("wiz_settings_search");
-            let field = SearchField::new(&mut state.query, "Search settings");
-            let search = ui.add(field.id(id).shortcut());
-            ui.add_space(4.0);
-            let visible: Vec<&SettingsPage<'_>> = pages
+    ui.scope(|ui| {
+        ui.set_min_size(vec2(ui.available_width(), ui.available_height()));
+        let id = ui.make_persistent_id("wiz_settings_search");
+        let field = SearchField::new(&mut state.query, "Search settings");
+        let search = ui.add(field.id(id).shortcut());
+        ui.add_space(4.0);
+        let visible: Vec<&SettingsPage<'_>> = pages
+            .iter()
+            .filter(|page| page.matches(&state.query))
+            .collect();
+        // A page with this name comes before pages that only mention it.
+        let query = state.query.trim().to_lowercase();
+        if search.changed()
+            && !query.is_empty()
+            && let Some(named) = visible
                 .iter()
-                .filter(|page| page.matches(&state.query))
-                .collect();
-            // A page with this name comes before pages that only mention it.
-            let query = state.query.trim().to_lowercase();
-            if search.changed()
-                && !query.is_empty()
-                && let Some(named) = visible
-                    .iter()
-                    .find(|page| page.title.to_lowercase().starts_with(&query))
-            {
-                state.select(named.id);
-            }
-            // While searching, follow the results so the page beside the
-            // sidebar always shows a match.
-            if !visible.is_empty()
-                && !visible
-                    .iter()
-                    .any(|page| Some(page.id) == state.selected(pages).map(|p| p.id))
-            {
-                state.select(visible[0].id);
-            }
-            let position = visible
+                .find(|page| page.title.to_lowercase().starts_with(&query))
+        {
+            state.select(named.id);
+        }
+        // While searching, follow the results so the page beside the
+        // sidebar always shows a match.
+        if !visible.is_empty()
+            && !visible
                 .iter()
-                .position(|page| Some(page.id) == state.selected(pages).map(|p| p.id));
-            if search.has_focus() || ui.memory(|memory| memory.focused().is_none()) {
-                let (up, down) = ui.input_mut(|input| {
-                    (
-                        input.consume_key(Modifiers::NONE, Key::ArrowUp),
-                        input.consume_key(Modifiers::NONE, Key::ArrowDown),
-                    )
-                });
-                if let Some(position) = position {
-                    let next = if up {
-                        position.saturating_sub(1)
-                    } else if down {
-                        (position + 1).min(visible.len() - 1)
-                    } else {
-                        position
-                    };
-                    state.select(visible[next].id);
-                }
+                .any(|page| Some(page.id) == state.selected(pages).map(|p| p.id))
+        {
+            state.select(visible[0].id);
+        }
+        let position = visible
+            .iter()
+            .position(|page| Some(page.id) == state.selected(pages).map(|p| p.id));
+        if search.has_focus() || ui.memory(|memory| memory.focused().is_none()) {
+            let (up, down) = ui.input_mut(|input| {
+                (
+                    input.consume_key(Modifiers::NONE, Key::ArrowUp),
+                    input.consume_key(Modifiers::NONE, Key::ArrowDown),
+                )
+            });
+            if let Some(position) = position {
+                let next = if up {
+                    position.saturating_sub(1)
+                } else if down {
+                    (position + 1).min(visible.len() - 1)
+                } else {
+                    position
+                };
+                state.select(visible[next].id);
             }
-            if visible.is_empty() {
-                ui.label(
-                    RichText::new("No matching pages")
-                        .small()
-                        .color(palette.muted),
-                );
-            }
-            egui::ScrollArea::vertical()
-                .id_salt("wiz_settings_navigation")
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
-                    let corner = ui.max_rect().min.to_vec2();
-                    // Its place is only known below, and it is under the names.
-                    let mark = ui.painter().add(Shape::Noop);
-                    let mut chosen = None;
-                    // A click counts from the next frame on. Otherwise a page
-                    // further up would leave this one without a mark.
-                    let now = state.selected(pages).map(|page| page.id);
-                    // The page that was brought into view last. Something else
-                    // may have opened another one since.
-                    let seen = ui.id().with("wiz_settings_seen");
-                    let before = ui.data(|data| data.get_temp::<egui::Id>(seen));
-                    for (title, group) in groups {
-                        let mut shown = group
-                            .iter()
-                            .filter(|page| visible.iter().any(|other| other.id == page.id))
-                            .peekable();
-                        if shown.peek().is_some() && !title.is_empty() {
-                            group_title(ui, title);
-                        }
-                        for page in shown {
-                            let selected = now == Some(page.id);
-                            let item = nav_item(ui, page.title, selected, !title.is_empty());
-                            if selected {
-                                chosen = Some(item.rect);
-                                let this = egui::Id::new(page.id);
-                                if before != Some(this) || search.changed() {
-                                    item.scroll_to_me(None);
-                                    ui.data_mut(|data| data.insert_temp(seen, this));
-                                }
-                            }
-                            if item.gained_focus() {
+        }
+        if visible.is_empty() {
+            ui.label(
+                RichText::new("No matching pages")
+                    .small()
+                    .color(palette.muted),
+            );
+        }
+        egui::ScrollArea::vertical()
+            .id_salt("wiz_settings_navigation")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let corner = ui.max_rect().min.to_vec2();
+                // Its place is only known below, and it is under the names.
+                let mark = ui.painter().add(Shape::Noop);
+                let mut chosen = None;
+                // A click counts from the next frame on. Otherwise a page
+                // further up would leave this one without a mark.
+                let now = state.selected(pages).map(|page| page.id);
+                // The page that was brought into view last. Something else
+                // may have opened another one since.
+                let seen = ui.id().with("wiz_settings_seen");
+                let before = ui.data(|data| data.get_temp::<egui::Id>(seen));
+                for (title, group) in groups {
+                    let mut shown = group
+                        .iter()
+                        .filter(|page| visible.iter().any(|other| other.id == page.id))
+                        .peekable();
+                    if shown.peek().is_some() && !title.is_empty() {
+                        group_title(ui, title);
+                    }
+                    for page in shown {
+                        let selected = now == Some(page.id);
+                        let item = nav_item(ui, page, selected, pictures);
+                        if selected {
+                            chosen = Some(item.rect);
+                            let this = egui::Id::new(page.id);
+                            if before != Some(this) || search.changed() {
                                 item.scroll_to_me(None);
-                            }
-                            if item.clicked() {
-                                state.select(page.id);
+                                ui.data_mut(|data| data.insert_temp(seen, this));
                             }
                         }
+                        if item.gained_focus() {
+                            item.scroll_to_me(None);
+                        }
+                        if item.clicked() {
+                            state.select(page.id);
+                        }
                     }
-                    if let Some(place) = chosen {
-                        // Counted from the corner, so that it does not lag
-                        // behind when the list scrolls.
-                        let place = place.translate(-corner);
-                        let id = ui.id().with("wiz_settings_mark");
-                        let place = crate::motion::rect(ui.ctx(), id, place, Speed::Panel);
-                        ui.painter()
-                            .set(mark, nav_mark(place.translate(corner), &palette));
-                    }
-                });
-        });
+                }
+                if let Some(place) = chosen {
+                    // Counted from the corner, so that it does not lag
+                    // behind when the list scrolls.
+                    let place = place.translate(-corner);
+                    let id = ui.id().with("wiz_settings_mark");
+                    let place = crate::motion::rect(ui.ctx(), id, place, Speed::Panel);
+                    ui.painter()
+                        .set(mark, nav_mark(place.translate(corner), &palette));
+                }
+            });
+    });
 }
 
 fn nav_mark(rect: Rect, palette: &crate::Palette) -> Shape {
-    let bar = Rect::from_min_size(rect.min + vec2(0.0, 7.0), vec2(3.0, rect.height() - 14.0));
-    Shape::Vec(vec![
-        Shape::rect_filled(rect, RADIUS, palette.active),
-        Shape::rect_filled(bar, 2, palette.accent),
-    ])
+    Shape::Vec(vec![Shape::rect_filled(rect, RADIUS, palette.active)])
 }
 
-/// The name of a group of pages. It must not look like a page: it stands
-/// further out than the pages below it, is small and bold, and a line runs
-/// from it to the edge.
+/// The name of a group of pages. It must not look like a page: it is small,
+/// bold and quieter, and has room above it.
 fn group_title(ui: &mut Ui, title: &str) {
     let palette = crate::palette(ui.ctx());
     let above = if ui.cursor().top() > ui.max_rect().top() + 1.0 {
@@ -367,15 +407,18 @@ fn group_title(ui: &mut Ui, title: &str) {
         )
     };
     let galley = painter.layout_job(job);
-    let at = rect.left_center() + vec2(4.0, -galley.size().y / 2.0);
-    let end = at.x + galley.size().x;
+    let at = rect.left_center() + vec2(START, -galley.size().y / 2.0);
     painter.galley(at, galley, palette.muted);
-    let line = Stroke::new(1.0_f32, palette.line);
-    painter.hline(end + 8.0..=rect.right() - 2.0, rect.center().y, line);
 }
 
-fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response {
-    let inset = inset(grouped);
+fn nav_item(
+    ui: &mut Ui,
+    page: &SettingsPage<'_>,
+    selected: bool,
+    pictures: Option<PagePicture<'_>>,
+) -> Response {
+    let title = page.title;
+    let inset = inset(pictures.is_some());
     let palette = crate::palette(ui.ctx());
     let (rect, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), CONTROL_HEIGHT), Sense::click());
@@ -396,9 +439,20 @@ fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response
                 StrokeKind::Inside,
             );
         }
+        if let Some(draw) = pictures {
+            let place = rect.left_center() + vec2(START + PICTURE * 0.5, 0.0);
+            draw(
+                painter,
+                Rect::from_center_size(place, Vec2::splat(PICTURE)),
+                page.id,
+            );
+        }
         // Pages can be chosen, so they are easier to see than the names above.
         let color = palette.text;
-        let font = egui::TextStyle::Body.resolve(ui.style());
+        let mut font = egui::TextStyle::Body.resolve(ui.style());
+        if selected {
+            font = fonts::font(ui.ctx(), font.size, fonts::LABEL);
+        }
         let job = egui::text::LayoutJob {
             wrap: egui::text::TextWrapping::truncate_at_width(rect.width() - inset - NAME_END),
             ..egui::text::LayoutJob::simple_singleline(title.to_owned(), font, color)
@@ -410,8 +464,8 @@ fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response
     response.on_hover_text(title)
 }
 
-/// A bordered group of related settings with a title and an optional
-/// description.
+/// A group of related settings with a title and an optional description. The
+/// room below holds it apart from the next one.
 pub fn settings_card<R>(
     ui: &mut Ui,
     title: &str,
@@ -419,22 +473,18 @@ pub fn settings_card<R>(
     contents: impl FnOnce(&mut Ui) -> R,
 ) -> R {
     let palette = crate::palette(ui.ctx());
-    let inner = Frame::new()
-        .fill(palette.surface)
-        .stroke(Stroke::new(1.0_f32, palette.line))
-        .corner_radius(CornerRadius::same(PANEL_RADIUS))
-        .inner_margin(Margin::same(14))
-        .show(ui, |ui| {
+    let inner = ui
+        .scope(|ui| {
             ui.set_width(ui.available_width());
             ui.label(RichText::new(title).strong());
             if let Some(description) = description {
                 ui.label(RichText::new(description).small().color(palette.muted));
             }
-            ui.add_space(4.0);
+            ui.add_space(metrics::SPACE[0]);
             contents(ui)
         })
         .inner;
-    ui.add_space(4.0);
+    ui.add_space(metrics::SPACE[4]);
     inner
 }
 
@@ -870,7 +920,7 @@ mod tests {
             let mut width = 0.0;
             frame(&context(), vec![], |ui| {
                 ui.set_width(900.0);
-                width = sidebar_width(ui, &[("Group", &page)]);
+                width = sidebar_width(ui, &[("Group", &page)], false);
             });
             width
         };
@@ -1041,15 +1091,17 @@ mod tests {
             }
             found.expect("the mark is drawn")
         };
+        // The whole row is on the screen.
+        let lowest = 500.0 - CONTROL_HEIGHT;
         for id in ["page 39", "page 0", "page 20"] {
             let top = top(id, 40, 0.1);
-            assert!((40.0..460.0).contains(&top), "{id} at {top}");
+            assert!((40.0..=lowest).contains(&top), "{id} at {top}");
         }
         // Without animations it is there at once.
         crate::motion::set(&context, false);
         for id in ["page 39", "page 0"] {
             let top = top(id, 3, 0.01);
-            assert!((40.0..460.0).contains(&top), "{id} at {top}");
+            assert!((40.0..=lowest).contains(&top), "{id} at {top}");
         }
     }
 
