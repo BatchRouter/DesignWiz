@@ -236,6 +236,7 @@ pub mod search;
 pub mod selection;
 pub mod settings;
 pub mod slider;
+pub mod sort;
 #[cfg(feature = "window")]
 pub mod start;
 pub mod tabs;
@@ -264,6 +265,7 @@ pub use row::Row;
 pub use search::SearchField;
 pub use selection::{checkbox, radio_value, switch, switch_at};
 pub use slider::Slider;
+pub use sort::{Column, sort_header};
 pub use tabs::tabs;
 pub use tile::{Tile, TileResponse};
 pub use toast::{Toast, Toasts};
