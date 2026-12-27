@@ -42,6 +42,7 @@ pub struct Empty<'a> {
 }
 
 impl<'a> Empty<'a> {
+    /// An empty `sentence` leaves no gap, for a title that says it all.
     pub fn new(icon: Icon, title: &'a str, sentence: &'a str) -> Self {
         Self {
             icon,
@@ -106,6 +107,11 @@ impl<'a> Empty<'a> {
         job.wrap.max_width = width;
         job.halign = Align::Center;
         let sentence = ui.painter().layout_job(job);
+        let said = if self.sentence.is_empty() {
+            0.0
+        } else {
+            GAP + sentence.size().y
+        };
 
         let labels = [self.button, self.main];
         let count = labels.iter().flatten().count();
@@ -125,7 +131,7 @@ impl<'a> Empty<'a> {
         } else {
             0.0
         };
-        let height = ICON + metrics::SPACE[2] + title.size().y + GAP + sentence.size().y + buttons;
+        let height = ICON + metrics::SPACE[2] + title.size().y + said + buttons;
         let room = ui.available_height();
         // In something that scrolls there is no middle to go to.
         let above = if room.is_finite() {
@@ -188,15 +194,18 @@ impl<'a> Empty<'a> {
                 if elided {
                     crate::tooltip(response, self.title);
                 }
-                ui.add_space(GAP);
 
-                let size = vec2(width, sentence.size().y);
-                let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
-                response
-                    .widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, self.sentence));
-                // Centred lines are laid out around the anchor's x.
-                ui.painter()
-                    .galley(rect.center_top(), sentence, palette.muted);
+                if !self.sentence.is_empty() {
+                    ui.add_space(GAP);
+                    let size = vec2(width, sentence.size().y);
+                    let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
+                    response.widget_info(|| {
+                        WidgetInfo::labeled(WidgetType::Label, true, self.sentence)
+                    });
+                    // Centred lines are laid out around the anchor's x.
+                    ui.painter()
+                        .galley(rect.center_top(), sentence, palette.muted);
+                }
 
                 if count > 0 {
                     ui.add_space(metrics::SPACE[3]);
@@ -267,6 +276,23 @@ mod tests {
                 assert!(drawn.left() >= 0.0 && drawn.right() <= edge, "{drawn:?}");
             }
         }
+    }
+
+    #[test]
+    fn without_a_sentence_the_button_moves_up() {
+        let context = context();
+        let gap = |sentence: &str| {
+            let mut draw = |ui: &mut Ui| {
+                let empty = Empty::new(Icon::Recent, "No matching runs", sentence);
+                empty.main_button("Run").show(ui).expect("a button").rect
+            };
+            let (button, output) = frame_at(&context, None, vec![], &mut draw);
+            let title = crate::control::testing::node(&output, "No matching runs");
+            let below = title.bounds().expect("a place").y1 as f32 / context.pixels_per_point();
+            button.top() - below
+        };
+        assert!((gap("") - metrics::SPACE[3]).abs() <= 1.0);
+        assert!(gap("Nothing here.") > metrics::SPACE[3] + GAP);
     }
 
     #[test]
