@@ -214,6 +214,7 @@ pub fn activity_bar(ui: &mut egui::Ui) {
 }
 
 pub mod button;
+pub mod card;
 mod control;
 pub mod dialog;
 pub mod dropdown;
@@ -248,6 +249,7 @@ pub mod watch;
 pub mod window;
 
 pub use button::{Button, Role};
+pub use card::card;
 pub use dialog::Dialog;
 pub use dropdown::{Dropdown, dropdown};
 pub use empty::Empty;
