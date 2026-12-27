@@ -19,6 +19,8 @@ window = ["dep:eframe", "dep:rfd", "dep:wgpu", "dep:windows-sys", "dep:x11rb"]
 egui = { version = "0.34.3", default-features = false }
 eframe = { version = "0.34.3", default-features = false, features = ["glow", "wayland", "x11"], optional = true }
 png = "0.18"
+# The words for a number of bytes.
+wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "6f0fad2bf4418da3c6561db603aca7f8a361a6a0", default-features = false }
 rfd = { version = "0.17.2", optional = true }
 
 # DirectX 12, for a Windows without a graphics driver.

@@ -2,7 +2,10 @@
 
 use egui::{
     Align, CornerRadius, Frame, Id, Layout, Margin, Rect, Sense, Stroke, Ui, UiBuilder, Vec2,
-    WidgetInfo, WidgetType, accesskit, pos2, text::LayoutJob, text::TextFormat, vec2,
+    WidgetInfo, WidgetType, accesskit, pos2,
+    text::{LayoutJob, TextFormat, TextWrapping},
+    text_selection::LabelSelectionState,
+    vec2,
 };
 
 use crate::button::{Button, Role};
@@ -73,11 +76,14 @@ impl Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoticeAnswer {
     Action,
+    /// The button of [`Notice::second_action`].
+    Second,
     Dismiss,
 }
 
 /// An icon and a message in a box of its kind's colour, as wide as there is
-/// room. Long messages wrap. Screen readers hear it when it appears.
+/// room. Long messages wrap, and their text can be selected and copied. Screen
+/// readers hear it when it appears.
 ///
 /// ```
 /// # egui::__run_test_ui(|ui| {
@@ -85,6 +91,7 @@ pub enum NoticeAnswer {
 /// let notice = Notice::success("Archive created.").action("Show in folder");
 /// match notice.dismissible().show(ui) {
 ///     Some(NoticeAnswer::Action) => { /* show it */ }
+///     Some(NoticeAnswer::Second) => {}
 ///     Some(NoticeAnswer::Dismiss) => { /* forget the message */ }
 ///     None => {}
 /// }
@@ -95,7 +102,10 @@ pub struct Notice<'a> {
     kind: Kind,
     text: &'a str,
     action: Option<&'a str>,
+    second: Option<&'a str>,
     dismissible: bool,
+    compact: bool,
+    one_line: bool,
 }
 
 impl<'a> Notice<'a> {
@@ -104,7 +114,10 @@ impl<'a> Notice<'a> {
             kind,
             text,
             action: None,
+            second: None,
             dismissible: false,
+            compact: false,
+            one_line: false,
         }
     }
 
@@ -130,6 +143,27 @@ impl<'a> Notice<'a> {
         self
     }
 
+    /// A quieter button after [`Notice::action`], for a message with two ways
+    /// to go on.
+    pub fn second_action(mut self, label: &'a str) -> Self {
+        self.second = Some(label);
+        self
+    }
+
+    /// Only the icon and the message, without the box, for a row of a list or a
+    /// bar. Without buttons it takes no more room than its words.
+    pub fn compact(mut self) -> Self {
+        self.compact = true;
+        self
+    }
+
+    /// Keeps the message on one line. One that is cut off shows whole in a
+    /// tooltip.
+    pub fn one_line(mut self) -> Self {
+        self.one_line = true;
+        self
+    }
+
     /// A button at the right end that says the message has been read.
     pub fn dismissible(mut self) -> Self {
         self.dismissible = true;
@@ -138,6 +172,9 @@ impl<'a> Notice<'a> {
 
     pub fn show(self, ui: &mut Ui) -> Option<NoticeAnswer> {
         let palette = crate::palette(ui.ctx());
+        if self.compact {
+            return self.contents(ui, &palette);
+        }
         let color = self.kind.color(&palette);
         Frame::new()
             .fill(ground(&palette, color))
@@ -150,47 +187,70 @@ impl<'a> Notice<'a> {
 
     fn contents(&self, ui: &mut Ui, palette: &Palette) -> Option<NoticeAnswer> {
         let width = ui.available_width();
-        let action = self.action.map(|label| {
+        let button = |label: &str| {
             let text = control::line(ui, label, metrics::BODY, fonts::LABEL, f32::INFINITY);
             (text.size().x + 2.0 * metrics::ACTION_PADDING).ceil()
-        });
-        let dismiss = self.dismissible.then_some(CONTROL_HEIGHT);
-        let count = usize::from(action.is_some()) + usize::from(dismiss.is_some());
-        let buttons = action.unwrap_or(0.0)
-            + dismiss.unwrap_or(0.0)
-            + count.saturating_sub(1) as f32 * metrics::GAP;
+        };
+        let widths = [
+            self.action.map(button),
+            self.second.map(button),
+            self.dismissible.then_some(CONTROL_HEIGHT),
+        ];
+        let count = widths.iter().flatten().count();
+        let buttons =
+            widths.iter().flatten().sum::<f32>() + count.saturating_sub(1) as f32 * metrics::GAP;
 
-        let start = INSET + icons::SIZE + metrics::GAP;
+        let inset = if self.compact { 0.0 } else { INSET };
+        let start = inset + icons::SIZE + metrics::GAP;
         let beside = if count > 0 {
             buttons + metrics::GAP
         } else {
-            INSET
+            inset
         };
         let below = count > 0 && width - start - beside < LEAST_TEXT;
-        let room = width - start - if below { INSET } else { beside };
+        let room = width - start - if below { inset } else { beside };
+        // Two buttons that do not fit side by side stand under each other.
+        let stacked = below && self.second.is_some() && buttons > width;
 
         let font = fonts::font(ui.ctx(), metrics::BODY, fonts::REGULAR);
         let mut job = LayoutJob::default();
         job.append(self.text, 0.0, TextFormat::simple(font, palette.text));
         job.wrap.max_width = room.max(0.0);
+        if self.one_line {
+            job.break_on_newline = false;
+            job.wrap = TextWrapping::truncate_at_width(room.max(0.0));
+        }
         let text = ui.painter().layout_job(job);
 
         // The first line stands level with the middle of a button.
         let row = text.rows.first().map_or(0.0, |row| row.height());
-        let above = ((CONTROL_HEIGHT - row) * 0.5).max(0.0).round();
-        let height = (text.size().y + 2.0 * above).max(CONTROL_HEIGHT);
+        // Without a box and buttons the line is as low as its words.
+        let bare = self.compact && count == 0;
+        let line = if bare {
+            row.max(icons::SIZE)
+        } else {
+            CONTROL_HEIGHT
+        };
+        let above = ((line - row) * 0.5).max(0.0).round();
+        let height = (text.size().y + 2.0 * above).max(line);
+        let rows = if stacked { count as f32 } else { 1.0 };
         let under = if below {
-            metrics::GAP + CONTROL_HEIGHT
+            rows * (metrics::GAP + CONTROL_HEIGHT)
         } else {
             0.0
         };
-        let (rect, _) = ui.allocate_exact_size(vec2(width, height + under), Sense::hover());
+        let wide = if bare {
+            (start + text.size().x).min(width)
+        } else {
+            width
+        };
+        let (rect, _) = ui.allocate_exact_size(vec2(wide, height + under), Sense::hover());
 
         let color = self.kind.color(palette);
         let icon = Rect::from_center_size(
             pos2(
-                rect.left() + INSET + icons::SIZE * 0.5,
-                rect.top() + CONTROL_HEIGHT * 0.5,
+                rect.left() + inset + icons::SIZE * 0.5,
+                rect.top() + line * 0.5,
             ),
             Vec2::splat(icons::SIZE),
         );
@@ -198,7 +258,16 @@ impl<'a> Notice<'a> {
         let at = pos2(rect.left() + start, rect.top() + above);
         let area = Rect::from_min_size(at, vec2(room.max(0.0), text.size().y));
         let id = ui.id().with(("wiz_notice", self.text));
-        let response = ui.interact(area, id, Sense::hover());
+        let selectable = ui.style().interaction.selectable_labels;
+        // As a label does it: a finger that drags scrolls, and Tab passes by.
+        let sense = if !selectable {
+            Sense::hover()
+        } else if ui.input(|input| input.any_touches()) {
+            Sense::click() - Sense::FOCUSABLE
+        } else {
+            Sense::click_and_drag() - Sense::FOCUSABLE
+        };
+        let response = ui.interact(area, id, sense);
         let spoken = format!("{}: {}", self.kind.name(), self.text);
         response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, &spoken));
         ui.ctx().accesskit_node_builder(response.id, |node| {
@@ -208,30 +277,55 @@ impl<'a> Notice<'a> {
                 accesskit::Live::Polite
             });
         });
-        ui.painter().galley(at, text, palette.text);
+        let cut = text.elided;
+        if !selectable {
+            ui.painter().galley(at, text, palette.text);
+        } else if ui.is_rect_visible(area) {
+            let plain = Stroke::NONE;
+            LabelSelectionState::label_text_selection(ui, &response, at, text, palette.text, plain);
+        }
+        if cut {
+            crate::tooltip(response, self.text);
+        }
 
         if count == 0 {
             return None;
         }
+        let tall = if stacked {
+            under - metrics::GAP
+        } else {
+            CONTROL_HEIGHT
+        };
         let top = if below {
-            rect.bottom() - CONTROL_HEIGHT
+            rect.bottom() - tall
         } else {
             rect.top()
         };
-        let area = Rect::from_min_max(
-            pos2((rect.right() - buttons).max(rect.left()), top),
-            pos2(rect.right(), top + CONTROL_HEIGHT),
-        );
+        let left = if stacked {
+            rect.left()
+        } else {
+            (rect.right() - buttons).max(rect.left())
+        };
+        let area = Rect::from_min_max(pos2(left, top), pos2(rect.right(), top + tall));
         let mut answer = None;
-        let layout = Layout::left_to_right(Align::Center);
+        let layout = if stacked {
+            Layout::top_down(Align::Max)
+        } else {
+            Layout::left_to_right(Align::Center)
+        };
         let id = Id::new(("wiz_notice_buttons", self.text));
         let builder = UiBuilder::new().id_salt(id).max_rect(area).layout(layout);
         let mut row = ui.new_child(builder);
-        row.spacing_mut().item_spacing.x = metrics::GAP;
+        row.spacing_mut().item_spacing = Vec2::splat(metrics::GAP);
         if let Some(label) = self.action
             && row.add(Button::new(Role::Secondary, None, label)).clicked()
         {
             answer = Some(NoticeAnswer::Action);
+        }
+        if let Some(label) = self.second
+            && row.add(Button::new(Role::Quiet, None, label)).clicked()
+        {
+            answer = Some(NoticeAnswer::Second);
         }
         if self.dismissible && row.add(Button::icon(Icon::Close, "Dismiss")).clicked() {
             answer = Some(NoticeAnswer::Dismiss);
@@ -373,6 +467,116 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_message_can_be_selected_and_copied() {
+        let context = context();
+        let mut draw = |ui: &mut Ui| Notice::error("Full.").show(ui);
+        let (_, output) = frame_at(&context, None, vec![], &mut draw);
+        let shape = output.shapes.iter().find_map(|shape| match &shape.shape {
+            Shape::Text(text) => Some(text.visual_bounding_rect()),
+            _ => None,
+        });
+        let drawn = shape.expect("the message");
+        let from = pos2(drawn.left() - 1.0, drawn.center().y);
+        let to = pos2(drawn.right() + 4.0, drawn.center().y);
+        let press = |pos, pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(&context, vec![egui::Event::PointerMoved(from)], &mut draw);
+        frame(&context, vec![press(from, true)], &mut draw);
+        frame(&context, vec![egui::Event::PointerMoved(to)], &mut draw);
+        frame(&context, vec![press(to, false)], &mut draw);
+        let (_, output) = frame_at(&context, None, vec![egui::Event::Copy], &mut draw);
+        assert_eq!(
+            output.platform_output.commands,
+            [egui::OutputCommand::CopyText("Full.".to_owned())]
+        );
+    }
+
+    #[test]
+    fn a_second_action_answers_by_pointer_and_keys() {
+        let mut draw = |ui: &mut Ui| {
+            Notice::warning("Missing.")
+                .action("Put back")
+                .second_action("Delete")
+                .show(ui)
+        };
+        let context = context();
+        let (_, output) = frame_at(&context, None, vec![], &mut draw);
+        let middle = |label: &str| {
+            let bounds = node(&output, label).bounds().expect("a place");
+            let scale = f64::from(context.pixels_per_point());
+            pos2(
+                ((bounds.x0 + bounds.x1) * 0.5 / scale) as f32,
+                ((bounds.y0 + bounds.y1) * 0.5 / scale) as f32,
+            )
+        };
+        let (first, second) = (middle("Put back"), middle("Delete"));
+        assert!(first.x < second.x && first.y == second.y);
+        assert_eq!(
+            click(&context, second, &mut draw),
+            Some(NoticeAnswer::Second)
+        );
+        let context = self::context();
+        frame(&context, vec![], &mut draw);
+        for expected in [NoticeAnswer::Action, NoticeAnswer::Second] {
+            frame(&context, key(Key::Tab), &mut draw);
+            frame(&context, vec![], &mut draw);
+            assert_eq!(frame(&context, key(Key::Enter), &mut draw), Some(expected));
+        }
+    }
+
+    #[test]
+    fn two_long_buttons_in_a_narrow_place_stand_under_each_other() {
+        let context = context();
+        let mut draw = |ui: &mut Ui| {
+            narrow(ui, 200.0, |ui| {
+                let notice = Notice::warning("Missing.")
+                    .action("Put the old one back")
+                    .second_action("Delete the old version");
+                notice.show(ui);
+                ui.min_rect()
+            })
+        };
+        frame(&context, vec![], &mut draw);
+        let (rect, output) = frame_at(&context, None, vec![], &mut draw);
+        let first = node(&output, "Put the old one back")
+            .bounds()
+            .expect("a place");
+        let second = node(&output, "Delete the old version")
+            .bounds()
+            .expect("a place");
+        assert!(second.y0 >= first.y1, "{first:?} {second:?}");
+        assert!(rect.width() <= 200.5, "{rect:?}");
+    }
+
+    #[test]
+    fn compact_takes_the_room_of_its_words_and_one_line_stays_one() {
+        let size = |notice: fn() -> Notice<'static>| {
+            let context = context();
+            let mut draw = |ui: &mut Ui| {
+                narrow(ui, 300.0, |ui| {
+                    notice().show(ui);
+                    ui.min_rect().size()
+                })
+            };
+            frame(&context, vec![], &mut draw);
+            frame(&context, vec![], &mut draw)
+        };
+        let boxed = size(|| Notice::warning("Full."));
+        let compact = size(|| Notice::warning("Full.").compact());
+        assert!(
+            compact.x < 100.0 && compact.y < boxed.y - 10.0,
+            "{compact:?}"
+        );
+        let long = size(|| Notice::warning(LONG).compact());
+        let one = size(|| Notice::warning(LONG).compact().one_line());
+        assert!(one.x <= 300.5 && one.y < long.y, "{one:?} {long:?}");
     }
 
     #[test]

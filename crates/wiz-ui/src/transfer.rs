@@ -500,19 +500,8 @@ fn clean_top(speed: f64) -> f64 {
     step.unwrap_or(10.0) * unit
 }
 
-/// Such as "3.2 GB".
-pub fn size(bytes: u64) -> String {
-    let (mut value, mut unit) = (bytes as f64, "B");
-    for next in ["kB", "MB", "GB", "TB", "PB"] {
-        // 999.6 would be written as 1000.
-        if value < 999.5 {
-            break;
-        }
-        (value, unit) = (value / 1000.0, next);
-    }
-    let digits = usize::from(value < 9.95 && unit != "B");
-    format!("{value:.digits$} {unit}")
-}
+/// The words of every Wiz app for a number of bytes, such as "3.2 GB".
+pub use wiz_base::size::size;
 
 /// Such as "210 MB/s".
 pub fn rate(bytes: f64) -> String {
@@ -657,11 +646,11 @@ mod tests {
 
     #[test]
     fn numbers_read_like_words() {
-        assert_eq!(size(999), "999 B");
-        assert_eq!(size(999_900), "1.0 MB");
+        assert_eq!(size(999), "999 bytes");
+        assert_eq!(size(999_900), "1 MB");
         assert_eq!(size(1_500_000), "1.5 MB");
         assert_eq!(size(210_400_000), "210 MB");
-        assert_eq!(size(u64::MAX), "18447 PB");
+        assert_eq!(size(u64::MAX), "18 EB");
         assert_eq!(files(1), "1 file");
         assert_eq!(files(0), "0 files");
         assert_eq!(files(1_234_567), "1,234,567 files");

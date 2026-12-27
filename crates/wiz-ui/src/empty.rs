@@ -100,7 +100,7 @@ impl<'a> Empty<'a> {
         let palette = crate::palette(ui.ctx());
         let available = ui.available_width();
         let width = WIDTH.min(available);
-        let title = control::line(ui, self.title, metrics::TITLE, fonts::HEADING, available);
+        let title = control::title(ui, self.title, available, Align::Center);
         let font = fonts::font(ui.ctx(), metrics::BODY, fonts::REGULAR);
         let mut job = LayoutJob::default();
         job.append(self.sentence, 0.0, TextFormat::simple(font, palette.muted));
@@ -131,8 +131,15 @@ impl<'a> Empty<'a> {
         } else {
             0.0
         };
-        let height = ICON + metrics::SPACE[2] + title.size().y + said + buttons;
+        let words = title.size().y + said + buttons;
         let room = ui.available_height();
+        // A place too low for the icon shows only the words.
+        let pictured = !room.is_finite() || room >= ICON + metrics::SPACE[2] + words;
+        let height = if pictured {
+            ICON + metrics::SPACE[2] + words
+        } else {
+            words
+        };
         // In something that scrolls there is no middle to go to.
         let above = if room.is_finite() {
             ((room - height) * 0.5).max(0.0)
@@ -166,31 +173,41 @@ impl<'a> Empty<'a> {
             |ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 ui.add_space(above);
-                let (rect, response) = ui.allocate_exact_size(Vec2::splat(ICON), Sense::hover());
-                let quiet = if self.error {
-                    palette.danger
-                } else if dragged {
-                    palette.accent
-                } else {
-                    control::faded(&palette)
+                let progress = |response: &Response| {
+                    if self.loading {
+                        response.widget_info(|| {
+                            WidgetInfo::labeled(WidgetType::ProgressIndicator, true, self.title)
+                        });
+                    }
                 };
-                if self.loading {
-                    response.widget_info(|| {
-                        WidgetInfo::labeled(WidgetType::ProgressIndicator, true, self.title)
-                    });
+                if pictured {
+                    let (rect, response) =
+                        ui.allocate_exact_size(Vec2::splat(ICON), Sense::hover());
+                    let quiet = if self.error {
+                        palette.danger
+                    } else if dragged {
+                        palette.accent
+                    } else {
+                        control::faded(&palette)
+                    };
+                    progress(&response);
+                    if self.loading && motion::on(ui.ctx()) {
+                        let spinner = Spinner::new().color(palette.accent);
+                        spinner.paint_at(ui, rect.shrink(8.0));
+                    } else {
+                        icons::paint(ui.painter(), rect, self.icon, quiet, quiet);
+                    }
+                    ui.add_space(metrics::SPACE[2]);
                 }
-                if self.loading && motion::on(ui.ctx()) {
-                    let spinner = Spinner::new().color(palette.accent);
-                    spinner.paint_at(ui, rect.shrink(8.0));
-                } else {
-                    icons::paint(ui.painter(), rect, self.icon, quiet, quiet);
-                }
-                ui.add_space(metrics::SPACE[2]);
 
                 let elided = title.elided;
                 let (rect, response) = ui.allocate_exact_size(title.size(), Sense::hover());
                 response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, self.title));
-                ui.painter().galley(rect.min, title, palette.text);
+                if !pictured {
+                    progress(&response);
+                }
+                // Centred lines are laid out around the anchor's x.
+                ui.painter().galley(rect.center_top(), title, palette.text);
                 if elided {
                     crate::tooltip(response, self.title);
                 }
@@ -248,6 +265,58 @@ mod tests {
         .button("Add files")
         .show(ui)
         .expect("a button")
+    }
+
+    #[test]
+    fn a_long_title_wraps_and_stays_inside() {
+        let context = context();
+        let long = "No results for a name that goes on and on and on in a narrow place";
+        let mut draw = |ui: &mut Ui| {
+            narrow(ui, 200.0, |ui| {
+                Empty::new(Icon::Search, long, "").show(ui);
+                ui.min_rect()
+            })
+        };
+        frame(&context, vec![], &mut draw);
+        let (rect, output) = frame_at(&context, None, vec![], &mut draw);
+        let title = output.shapes.iter().find_map(|shape| match &shape.shape {
+            Shape::Text(text) if text.galley.text() == long => Some((
+                text.galley.rows.len(),
+                text.galley.elided,
+                text.visual_bounding_rect(),
+            )),
+            _ => None,
+        });
+        let (rows, elided, drawn) = title.expect("the title");
+        assert!(rows > 1 && !elided, "{rows} {elided}");
+        assert!(drawn.left() >= rect.left() - 0.5 && drawn.right() <= rect.right() + 0.5);
+    }
+
+    #[test]
+    fn a_low_place_shows_only_the_words() {
+        let drawn = |height: f32| {
+            let context = context();
+            let mut draw = |ui: &mut Ui| {
+                let size = vec2(400.0, height);
+                let layout = Layout::top_down(Align::Min);
+                ui.allocate_ui_with_layout(size, layout, |ui| {
+                    ui.set_max_height(height);
+                    Empty::new(Icon::Folder, "No files yet", "Add some.").show(ui);
+                });
+            };
+            frame(&context, vec![], &mut draw);
+            let (_, output) = frame_at(&context, None, vec![], &mut draw);
+            let lines = output.shapes.iter().filter_map(|shape| match &shape.shape {
+                Shape::Text(text) => Some(text.visual_bounding_rect().bottom()),
+                _ => None,
+            });
+            let bottom = lines.fold(0.0, f32::max);
+            (output.shapes.len(), bottom)
+        };
+        let (with_icon, _) = drawn(300.0);
+        let (words, bottom) = drawn(60.0);
+        assert!(words == 2 && with_icon > words, "{with_icon} {words}");
+        assert!(bottom <= 70.0, "{bottom}");
     }
 
     #[test]
