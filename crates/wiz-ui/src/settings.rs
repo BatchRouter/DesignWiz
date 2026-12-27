@@ -8,8 +8,8 @@ use std::io;
 
 use egui::{
     Align, Context, CornerRadius, Event, Frame, Id, Key, KeyboardShortcut, Layout, Margin,
-    ModifierNames, Modifiers, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, Vec2,
-    WidgetInfo, WidgetType, vec2,
+    ModifierNames, Modifiers, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui,
+    UiBuilder, Vec2, WidgetInfo, WidgetType, vec2,
 };
 
 use crate::{
@@ -22,6 +22,7 @@ use crate::{
     motion::Speed,
     notice::Notice,
     palette::Product,
+    search::SearchField,
     tokens,
 };
 
@@ -222,21 +223,8 @@ fn sidebar(
         .show(ui, |ui| {
             ui.set_min_size(vec2(ui.available_width(), ui.available_height()));
             let id = ui.make_persistent_id("wiz_settings_search");
-            if ui.input_mut(|input| input.consume_key(Modifiers::COMMAND, Key::F)) {
-                ui.memory_mut(|mem| mem.request_focus(id));
-            }
-            let search = crate::text_edit(ui, &mut state.query)
-                .id(id)
-                .hint_text("Search settings")
-                .desired_width(f32::INFINITY)
-                .show(ui)
-                .response;
-            search
-                .widget_info(|| WidgetInfo::labeled(WidgetType::TextEdit, true, "Search settings"));
-            if !state.query.is_empty() && ui.link("Clear search").clicked() {
-                state.query.clear();
-                search.request_focus();
-            }
+            let field = SearchField::new(&mut state.query, "Search settings");
+            let search = ui.add(field.id(id).shortcut());
             ui.add_space(4.0);
             let visible: Vec<&SettingsPage<'_>> = pages
                 .iter()
@@ -550,21 +538,24 @@ impl<'a> SettingsWindow<'a> {
     fn contents(&self, ui: &mut Ui, contents: impl FnOnce(&mut Ui)) -> bool {
         let palette = crate::palette(ui.ctx());
         let width = ui.available_width();
-        let bar = vec2(width, CONTROL_HEIGHT);
-        let close = ui
-            .allocate_ui_with_layout(bar, Layout::right_to_left(Align::Center), |ui| {
-                let button = Button::quiet(Icon::Close, "Close");
-                let close = ui.add_enabled(!self.busy, button).clicked();
-                let room = ui.available_width();
-                let title = control::line(ui, self.title, tokens::PAGE, fonts::HEADING, room);
-                let size = vec2(room.max(0.0), CONTROL_HEIGHT);
-                let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
-                response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, self.title));
-                let at = rect.left_center() - vec2(0.0, title.size().y * 0.5);
-                ui.painter().galley(at, title, palette.text);
-                close
-            })
-            .inner;
+        let (bar, _) = ui.allocate_exact_size(vec2(width, CONTROL_HEIGHT), Sense::hover());
+        // A quiet button shows no edge, so its words end where the cards and
+        // the line below do, and its padding reaches into the margin.
+        let mut end = bar;
+        end.max.x += metrics::ACTION_PADDING;
+        let layout = Layout::right_to_left(Align::Center);
+        let mut end = ui.new_child(UiBuilder::new().max_rect(end).layout(layout));
+        let button = Button::quiet(Icon::Close, "Close");
+        let button = end.add_enabled(!self.busy, button);
+        let close = button.clicked();
+
+        let room = (button.rect.left() - metrics::GAP - bar.left()).max(0.0);
+        let title = control::line(ui, self.title, tokens::PAGE, fonts::HEADING, room);
+        let rect = Rect::from_min_size(bar.min, vec2(room, bar.height()));
+        let response = ui.interact(rect, ui.id().with("title"), Sense::hover());
+        response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, self.title));
+        let at = rect.left_center() - vec2(0.0, title.size().y * 0.5);
+        ui.painter().galley(at, title, palette.text);
         ui.add_space(metrics::SPACE[0]);
 
         let footer = self.footer.map(|text| {
@@ -1312,6 +1303,57 @@ mod tests {
             for label in ["Settings", "Changes apply right away."] {
                 assert!(SCREEN.contains(open.place(label)), "{label}");
             }
+        }
+    }
+
+    #[test]
+    fn the_words_of_the_close_button_end_where_the_contents_do() {
+        let open = Open::new(false, false);
+        let close = crate::control::testing::node(&open.output(), "Close")
+            .bounds()
+            .expect("a place");
+        let area = open
+            .context
+            .memory(|memory| memory.area_rect(Id::new("wiz_settings_window")))
+            .expect("a window");
+        let edge = area.right() - metrics::CARD_PADDING - 1.0;
+        let end = close.x1 as f32 / open.context.pixels_per_point() - metrics::ACTION_PADDING;
+        assert!((end - edge).abs() <= 1.0, "{end} and {edge}");
+    }
+
+    #[test]
+    fn escape_in_the_search_field_clears_it_before_it_closes_the_window() {
+        use crate::control::testing::{context, frame, key};
+
+        let context = context();
+        let mut state = SettingsState {
+            query: "short".into(),
+            ..SettingsState::default()
+        };
+        let mut draw = |ui: &mut Ui| {
+            let close = SettingsWindow::new().show(ui.ctx(), |ui| {
+                settings_view(ui, &mut state, &PAGES, |_, _| {});
+            });
+            (close, state.query().to_owned())
+        };
+        for _ in 0..3 {
+            frame(&context, vec![], &mut draw);
+        }
+        frame(&context, key(Key::Tab), &mut draw);
+        frame(&context, key(Key::Tab), &mut draw);
+        let command_f = vec![Event::Key {
+            key: Key::F,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::COMMAND,
+        }];
+        frame(&context, command_f, &mut draw);
+        frame(&context, vec![], &mut draw);
+        for expected in [(false, ""), (false, ""), (true, "")] {
+            let (close, query) = frame(&context, key(Key::Escape), &mut draw);
+            assert_eq!((close, query.as_str()), expected);
+            frame(&context, vec![], &mut draw);
         }
     }
 

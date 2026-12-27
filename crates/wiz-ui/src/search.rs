@@ -14,7 +14,7 @@ use crate::{CONTROL_HEIGHT, metrics};
 const LEAST: f32 = 96.0;
 
 /// A search icon, the words that are searched for and, while there are any, a
-/// button that clears them. Escape clears them too, and leaves the field when
+/// button that clears them. The icon is left out where it would cut the hint. Escape clears them too, and leaves the field when
 /// there is nothing left to clear.
 ///
 /// The response is the text field's: `changed` is true when the words changed,
@@ -108,23 +108,34 @@ impl Widget for SearchField<'_> {
         }
         let corner = CornerRadius::same(RADIUS);
         ui.painter().rect_filled(rect, corner, palette.bg);
-        let color = if enabled {
-            palette.muted
+        // In a very narrow place the icon makes room, so that the hint, which
+        // says what the field is for, is not cut.
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        let hint = ui
+            .painter()
+            .layout_no_wrap(self.hint.to_owned(), font, Color32::PLACEHOLDER);
+        let mut start = ICON_PADDING + icons::SIZE + metrics::GAP;
+        if hint.size().x > width - start - ICON_PADDING {
+            start = ICON_PADDING;
         } else {
-            control::faded(&palette)
-        };
-        let icon = Rect::from_center_size(
-            pos2(
-                rect.left() + ICON_PADDING + icons::SIZE * 0.5,
-                rect.center().y,
-            ),
-            Vec2::splat(icons::SIZE),
-        );
-        icons::paint(ui.painter(), icon, Icon::Search, color, color);
+            let color = if enabled {
+                palette.muted
+            } else {
+                control::faded(&palette)
+            };
+            let icon = Rect::from_center_size(
+                pos2(
+                    rect.left() + ICON_PADDING + icons::SIZE * 0.5,
+                    rect.center().y,
+                ),
+                Vec2::splat(icons::SIZE),
+            );
+            icons::paint(ui.painter(), icon, Icon::Search, color, color);
+        }
 
         let end = if clear { CONTROL_HEIGHT } else { ICON_PADDING };
         let area = Rect::from_min_max(
-            pos2(icon.right() + metrics::GAP, rect.top()),
+            pos2(rect.left() + start, rect.top()),
             pos2(rect.right() - end, rect.bottom()),
         );
         // Without a frame the field is as high as its line, so the layout
@@ -308,6 +319,28 @@ mod tests {
             let off = found.center().y - response.rect.center().y;
             assert!(off.abs() <= 2.0, "{words:?}: {off}");
         }
+    }
+
+    #[test]
+    fn a_very_narrow_field_gives_up_its_icon_before_its_hint() {
+        let context = context();
+        let mut text = String::new();
+        let mut shown = |width: f32| {
+            let mut field = |ui: &mut Ui| narrow(ui, width, |ui| draw(ui, &mut text));
+            frame(&context, vec![], &mut field);
+            let output = frame_at(&context, None, vec![], &mut field).1;
+            let hint = output.shapes.iter().any(|shape| {
+                matches!(&shape.shape, egui::Shape::Text(found)
+                    if found.galley.text() == HINT && !found.galley.elided)
+            });
+            let icon = output
+                .shapes
+                .iter()
+                .any(|shape| matches!(shape.shape, egui::Shape::Circle(_) | egui::Shape::Path(_)));
+            (hint, icon)
+        };
+        assert_eq!(shown(400.0), (true, true));
+        assert_eq!(shown(210.0), (true, false));
     }
 
     #[test]
