@@ -109,6 +109,17 @@ impl Shared {
                 *success = false;
             }
         }
+        let notice = Notice::warning("The last update did not finish.");
+        let _ = notice
+            .action("Put it back")
+            .second_action("Delete it")
+            .show(ui);
+        let _ = Notice::info("Compact: the icon and the words, without a box.")
+            .compact()
+            .show(ui);
+        let long = "Compact, on one line: a message that is too long for its row is cut \
+                    off and shows whole in a tooltip when the pointer rests on it.";
+        let _ = Notice::warning(long).compact().one_line().show(ui);
         if self.notices != [true; 4] && ui.button("Show the notices again").clicked() {
             self.notices = [true; 4];
         }

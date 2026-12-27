@@ -3,11 +3,12 @@
 use std::sync::Arc;
 
 use egui::{
-    Color32, CornerRadius, Galley, Painter, Rect, Response, Stroke, StrokeKind, Ui,
+    Align, Color32, CornerRadius, Galley, Painter, Rect, Response, Stroke, StrokeKind, Ui,
     text::{LayoutJob, TextWrapping},
 };
 
 use crate::{
+    metrics,
     motion::{self, Speed},
     palette::{Palette, blend},
 };
@@ -55,6 +56,24 @@ impl Touch {
 /// Text and icons of a control that is off.
 pub(crate) fn faded(palette: &Palette) -> Color32 {
     blend(palette.muted, palette.panel, 0.45)
+}
+
+/// The most lines a title takes before it ends in an ellipsis.
+const TITLE_ROWS: usize = 4;
+
+/// A title that wraps within `width`, and ends in an ellipsis only when a few
+/// lines are not enough. With `halign` in the middle, paint it at the middle of
+/// its top edge. It is painted in the color given to the painter.
+pub(crate) fn title(ui: &Ui, text: &str, width: f32, halign: Align) -> Arc<Galley> {
+    let font = crate::fonts::font(ui.ctx(), metrics::TITLE, crate::fonts::HEADING);
+    let mut job = LayoutJob::simple_singleline(text.to_owned(), font, Color32::PLACEHOLDER);
+    job.wrap = TextWrapping {
+        max_width: width.max(0.0),
+        max_rows: TITLE_ROWS,
+        ..TextWrapping::default()
+    };
+    job.halign = halign;
+    ui.painter().layout_job(job)
 }
 
 /// One line that ends in an ellipsis when `width` is too short for it. It is

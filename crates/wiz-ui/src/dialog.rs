@@ -221,7 +221,7 @@ impl<'a> Dialog<'a> {
         body: Option<impl FnOnce(&mut Ui)>,
     ) -> (Response, Response) {
         let palette = crate::palette(ui.ctx());
-        let title = control::line(ui, self.title, metrics::TITLE, fonts::HEADING, width);
+        let title = control::title(ui, self.title, width, Align::LEFT);
         let elided = title.elided;
         let (rect, response) = ui.allocate_exact_size(vec2(width, title.size().y), Sense::hover());
         response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, self.title));
@@ -502,6 +502,30 @@ mod tests {
             }
             assert_eq!(frame(&context, key(Key::Enter), ask), Some(answer));
         }
+    }
+
+    #[test]
+    fn a_long_title_wraps_instead_of_being_cut() {
+        let context = context();
+        let long = "Delete the folder with a name that goes on and on and on and on and on?";
+        let ask = |ui: &mut Ui| {
+            Dialog::new(long, "")
+                .yes("Delete")
+                .no("Keep")
+                .show(ui.ctx())
+        };
+        for _ in 0..3 {
+            frame(&context, vec![], ask);
+        }
+        let output = frame_at(&context, None, vec![], ask).1;
+        let title = output.shapes.iter().find_map(|shape| match &shape.shape {
+            egui::Shape::Text(text) if text.galley.text() == long => {
+                Some((text.galley.rows.len(), text.galley.elided))
+            }
+            _ => None,
+        });
+        let (rows, elided) = title.expect("the title");
+        assert!(rows > 1 && !elided, "{rows} {elided}");
     }
 
     #[test]
