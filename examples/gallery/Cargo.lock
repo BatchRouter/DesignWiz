@@ -3617,7 +3617,7 @@ dependencies = [
 [[package]]
 name = "wiz-base"
 version = "0.4.0"
-source = "git+https://github.com/BatchRouter/CoreWiz.git?rev=6f0fad2bf4418da3c6561db603aca7f8a361a6a0#6f0fad2bf4418da3c6561db603aca7f8a361a6a0"
+source = "git+https://github.com/BatchRouter/CoreWiz.git?rev=bf703bc76b1582bc51911875769af5852b671fde#bf703bc76b1582bc51911875769af5852b671fde"
 dependencies = [
  "libc",
  "tempfile",
