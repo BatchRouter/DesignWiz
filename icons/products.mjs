@@ -198,6 +198,16 @@ export default {
     p('M2 18.5h28v4.8H2Z', 'teal') +
     r(4.5, 21, 6.4, 2.6, 1, 'pink') + r(12.8, 21, 6.4, 2.6, 1, 'sun') + r(21.1, 21, 6.4, 2.6, 1, 'ice'),
 
+  // Two overlapping terminal windows, with an active prompt in the front one.
+  termwiz:
+    r(6, 2, 24, 21, 4, 'blue') +
+    p('M10 2h16a4 4 0 0 1 4 4v2H6V6a4 4 0 0 1 4-4Z', 'sky') +
+    r(2, 7, 25, 23, 4, 'pine') + r(2, 7, 25, 21, 4, 'teal') +
+    r(4, 9, 21, 16.5, 2.4, 'night') +
+    p('M4 13V11.4A2.4 2.4 0 0 1 6.4 9h16.2a2.4 2.4 0 0 1 2.4 2.4V13Z', 'ink') +
+    c(7.4, 11, 1.15, 'coral') + c(11, 11, 1.15, 'sun') + c(14.6, 11, 1.15, 'mint') +
+    s('m8 15.8 4 3.4-4 3.4', 'mint', 2.7) + r(14, 21, 7.5, 2.6, 1.3, 'sun'),
+
   // An asymmetric storage treemap with room between each group.
   spacewiz:
     p('M6 3h10v26H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z', 'pine') +

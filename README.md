@@ -113,7 +113,7 @@ The styles, header, footer, font and analytics control of the Wiz product websit
 
 ### Use the product marks
 
-The 25 Wiz product icons are part of Wiz Sunset. Download their SVGs from the [product gallery](https://batchrouter.github.io/DesignWiz/#marks) or import them through your bundler.
+The 26 Wiz product icons are part of Wiz Sunset. Download their SVGs from the [product gallery](https://batchrouter.github.io/DesignWiz/#marks) or import them through your bundler.
 
 ```js
 import spaceWizIcon from "@batchrouter/designwiz/icons/svg/spacewiz.svg";
@@ -148,7 +148,7 @@ python3 icons/pack.py --verify
 
 - `batchrouter-designwiz-0.7.0.tgz` contains the stylesheet, Wiz Sunset SVGs and catalogs, this guide and the license notices.
 - `DesignWiz-gallery-0.7.0.zip` contains the gallery, styles, controls, Wiz Sunset catalog and local Inter font. Extract it and open `index.html`.
-- `Wiz-Sunset-0.7.0.zip` contains SVG and ICO files for all Wiz Sunset designs, including the 25 product and suite marks.
+- `Wiz-Sunset-0.7.0.zip` contains SVG and ICO files for all Wiz Sunset designs, including the 26 product and suite marks.
 - The local `SHA256SUMS` covers the gallery ZIP and npm package. The release workflow adds the icon pack and `DesignWiz-Setup.ewz` after verifying them. The EWZ opens the offline gallery.
 
 ## The Wiz family
