@@ -509,6 +509,7 @@ fn delete_forever(ui: &mut Ui, _: State) -> Option<Target> {
     .yes("Delete")
     .no("Keep")
     .danger()
+    .icon(Icon::Trash)
     .show(ui.ctx());
     None
 }

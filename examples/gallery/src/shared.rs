@@ -17,8 +17,8 @@ pub enum Sort {
 
 const FILES: [(&str, &str, &str, &str); 3] = [
     ("Photos", "Folder", "412 MB", "2026-11-02"),
-    ("invoice-october.pdf", "PDF", "88 KB", "2026-10-31"),
-    ("notes.txt", "TXT", "2 KB", "2026-09-14"),
+    ("invoice-october.pdf", "PDF", "88 kB", "2026-10-31"),
+    ("notes.txt", "TXT", "2 kB", "2026-09-14"),
 ];
 
 pub struct Shared {
