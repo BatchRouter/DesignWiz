@@ -26,6 +26,10 @@ pub enum Icon {
     Filter,
     Settings,
     Info,
+    /// A failure.
+    Error,
+    /// Something that went well.
+    Success,
     // Content
     Folder,
     File,
@@ -96,7 +100,7 @@ pub enum Icon {
 }
 
 impl Icon {
-    pub const ALL: [Self; 74] = [
+    pub const ALL: [Self; 76] = [
         Self::Back,
         Self::Forward,
         Self::Up,
@@ -110,6 +114,8 @@ impl Icon {
         Self::Filter,
         Self::Settings,
         Self::Info,
+        Self::Error,
+        Self::Success,
         Self::Folder,
         Self::File,
         Self::Document,
@@ -337,6 +343,15 @@ fn draw(pen: &Pen<'_>, accent: &Pen<'_>, icon: Icon) {
             pen.circle(12.0, 12.0, 9.0);
             pen.path(&[(12.0, 11.0), (12.0, 16.5)]);
             accent.dot(12.0, 7.5);
+        }
+        Icon::Error => {
+            pen.circle(12.0, 12.0, 9.0);
+            accent.path(&[(9.0, 9.0), (15.0, 15.0)]);
+            accent.path(&[(15.0, 9.0), (9.0, 15.0)]);
+        }
+        Icon::Success => {
+            pen.circle(12.0, 12.0, 9.0);
+            accent.path(&[(8.0, 12.5), (11.0, 15.5), (16.5, 9.0)]);
         }
         Icon::Folder => {
             pen.closed(&[
