@@ -143,6 +143,18 @@ export default {
     p('M5.2 9.1a7.1 7.1 0 0 1 12.1-4.6L6.6 13.6a7.1 7.1 0 0 1-1.4-4.5Z', 'cream') +
     c(11.9, 9.1, 2.7, 'ink') + c(11.5, 8.7, 1.9, 'night'),
 
+  // A person and the padlock that knows them.
+  loginwiz:
+    p('M2 25.2a10.4 10.4 0 0 1 20.8 0V27a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z', 'ink') +
+    p('M2 25.2a10.4 10.4 0 0 1 20.8 0v.8H2Z', 'blue') +
+    c(12.4, 8.7, 6.9, 'sky') +
+    p('M5.6 9.6A6.9 6.9 0 0 1 17.7 4.3L8 14A6.9 6.9 0 0 1 5.6 9.6Z', 'ice') +
+    s('M18.9 19.6v-3.1a4.3 4.3 0 0 1 8.6 0v3.1', 'steel', 2.5) +
+    r(15.8, 18.4, 14.8, 11.8, 3.2, 'orange') +
+    p('M19 18.4h8.4a3.2 3.2 0 0 1 3.2 3.2v3.6H15.8v-3.6a3.2 3.2 0 0 1 3.2-3.2Z', 'amber') +
+    r(18, 19.8, 10.4, 1.7, .85, 'sun') +
+    c(23.2, 24.3, 1.9, 'night') + r(22.35, 24.6, 1.7, 3.6, .85, 'night'),
+
   // One protocol hub with two independent tool connections.
   mcpwiz:
     s('M16 11v6m0-.2-8 3.6v3m8-6.6 8 3.6v3', 'ink', 4.1) +
@@ -185,6 +197,16 @@ export default {
     p('M2 18.5h28v7a4.5 4.5 0 0 1-4.5 4.5h-19A4.5 4.5 0 0 1 2 25.5Z', 'pine') +
     p('M2 18.5h28v4.8H2Z', 'teal') +
     r(4.5, 21, 6.4, 2.6, 1, 'pink') + r(12.8, 21, 6.4, 2.6, 1, 'sun') + r(21.1, 21, 6.4, 2.6, 1, 'ice'),
+
+  // Two overlapping terminal windows, with an active prompt in the front one.
+  termwiz:
+    r(6, 2, 24, 21, 4, 'blue') +
+    p('M10 2h16a4 4 0 0 1 4 4v2H6V6a4 4 0 0 1 4-4Z', 'sky') +
+    r(2, 7, 25, 23, 4, 'pine') + r(2, 7, 25, 21, 4, 'teal') +
+    r(4, 9, 21, 16.5, 2.4, 'night') +
+    p('M4 13V11.4A2.4 2.4 0 0 1 6.4 9h16.2a2.4 2.4 0 0 1 2.4 2.4V13Z', 'ink') +
+    c(7.4, 11, 1.15, 'coral') + c(11, 11, 1.15, 'sun') + c(14.6, 11, 1.15, 'mint') +
+    s('m8 15.8 4 3.4-4 3.4', 'mint', 2.7) + r(14, 21, 7.5, 2.6, 1.3, 'sun'),
 
   // An asymmetric storage treemap with room between each group.
   spacewiz:

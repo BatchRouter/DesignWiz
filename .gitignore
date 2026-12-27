@@ -1,5 +1,7 @@
 /.initial-prototype/
 /dist/
+/target/
+/examples/gallery/target/
 /node_modules/
 /.corewiz/
 /_site/

@@ -25,18 +25,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: BatchRouter/CoreWiz
-          ref: 64a64f0e54f3116f135537630ad5cd6723163912
-          path: .corewiz
-          persist-credentials: false
       - name: Check shared tokens, gallery and bundled Inter
         run: |
           node --check demo.js
           node icons/generate.mjs --check
-          node test.mjs .corewiz
-          node gallery.mjs .corewiz
+          node tokens.mjs --check
+          node test.mjs
+          node gallery.mjs
       - name: Verify the offline gallery and npm package
         run: |
           python3 package-release.py --out dist
@@ -50,7 +45,7 @@ jobs:
       - name: Include the checked icon pack
         run: cd dist && sha256sum Wiz-Sunset-*.zip >> SHA256SUMS
       - name: Build and verify the EWZ installer
-        uses: BatchRouter/CoreWiz/scripts/ewz@a448c64d7d42634fdb28d1f91319d2f159a6df36
+        uses: BatchRouter/ExeWiz/scripts/ewz@6879a350fb479b257d3590f752d5be5f7c866258
         with:
           product: DesignWiz
       - name: Record the final checksum list
@@ -65,3 +60,42 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 14
+
+  controls:
+    name: Rust controls on ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, os: ubuntu-24.04 }
+          - { system: Windows, os: windows-latest }
+          - { system: macOS, os: macos-26 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - name: Check the format
+        if: matrix.system == 'Linux'
+        run: |
+          cargo +stable fmt --all -- --check
+          cargo +stable fmt --manifest-path examples/gallery/Cargo.toml -- --check
+      - run: cargo +stable clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo +stable test --locked --workspace
+      - name: Check the gallery of the apps
+        working-directory: examples/gallery
+        run: cargo +stable clippy --locked -- -D warnings
+      # These computers have no graphics driver.
+      - name: Open a window on Windows without OpenGL
+        if: matrix.system == 'Windows'
+        shell: pwsh
+        run: |
+          cargo +stable build --locked --manifest-path examples/gallery/Cargo.toml
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/check-window.ps1 examples/gallery/target/debug/designwiz-gallery.exe
+      - name: Check the oldest Rust that works
+        if: matrix.system == 'Linux'
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal
+          cargo +1.92.0 check --locked --workspace --all-targets --all-features
