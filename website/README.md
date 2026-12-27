@@ -40,14 +40,18 @@ Every marker stands on its own line, and both of a pair have the same indentatio
 | --- | --- |
 | [projects.json](projects.json) | Every project in the footer, in that order. One with a website has its folder, its header button and, when it uses one, its product stylesheet. `"live": false` keeps a project whose website is not published yet out of the footer. |
 | [header.html](header.html), [footer.html](footer.html) | The shared navigation. |
-| [styles/wiz-shell.css](styles/wiz-shell.css) | Header, footer and the colors of each product. |
+| [404.html](404.html) | The page for an address that does not exist. An app can bring its own `404.html`. |
+| [styles/wiz-shell.css](styles/wiz-shell.css) | Header, footer, the colors of each product, and the sizes that every website uses for headings, buttons and margins. |
 | [styles/product.css](styles/product.css), [styles/preview.css](styles/preview.css) | The two product pages. Either one is published as `assets/product.css`. A project without a `style` brings its own stylesheet. |
+| [scripts/wiz-copy.js](scripts/wiz-copy.js) | A Copy button beside every `<pre data-wiz-copy>`. |
 | [analytics/](analytics/) | The optional analytics control. It runs only after consent. |
 | [fonts/](fonts/) | The web font. Its license is [../fonts/Inter-LICENSE.txt](../fonts/Inter-LICENSE.txt). |
 
-Product marks come from [../marks](../marks) and the header's icons from [../icons/svg](../icons/svg).
+Product marks come from [../marks](../marks). The menu in the header has no icons.
 
 A change here reaches a website when BuildWiz names the new commit and the app names that BuildWiz version.
+
+[designwiz-card.png](designwiz-card.png) is the picture for a shared link to this repository's own website, which [../gallery.mjs](../gallery.mjs) builds.
 
 ## Check a change
 

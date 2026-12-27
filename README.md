@@ -25,9 +25,9 @@ The gallery's Settings picker and palette swatches update the same browser previ
 
 ### Hosted gallery
 
-Explore the [DesignWiz gallery](https://batchrouter.github.io/DesignWiz/) or visit the [Wiz directory](https://batchrouter.github.io/). The hosted page uses the shared optional analytics control from CoreWiz. A page view requires consent. The settings search, palette selections and form contents stay in the browser. See the [privacy notice](https://batchrouter.github.io/DocWiz/privacy/).
+Explore the [DesignWiz gallery](https://batchrouter.github.io/DesignWiz/) or visit the [Wiz directory](https://batchrouter.github.io/). The hosted page uses the shared header, footer and optional analytics control from [website/](website/README.md). A page view requires consent. The settings search, palette selections and form contents stay in the browser. See the [privacy notice](https://batchrouter.github.io/DocWiz/privacy/).
 
-Run `node gallery.mjs ../CoreWiz` for the Pages build. Keep the CoreWiz revision aligned in both workflows and `tokens.json`. Only the generated site includes the consent control. The local example and distributed stylesheet work offline without analytics.
+Run `node gallery.mjs` for the Pages build. Only the generated site includes the consent control. The local example and distributed stylesheet work offline without analytics.
 
 ### Use the stylesheet
 

@@ -25,19 +25,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: BatchRouter/CoreWiz
-          ref: 6181c8c8d21b26e3f5947dc8c29698113410603b
-          path: .corewiz
-          persist-credentials: false
       - name: Check shared tokens, gallery and bundled Inter
         run: |
           node --check demo.js
           node icons/generate.mjs --check
           node tokens.mjs --check
           node test.mjs
-          node gallery.mjs .corewiz
+          node gallery.mjs
       - name: Verify the offline gallery and npm package
         run: |
           python3 package-release.py --out dist
