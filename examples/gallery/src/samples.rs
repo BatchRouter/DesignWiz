@@ -1,6 +1,9 @@
 //! What each page shows, state by state.
 
-use eframe::egui::{self, Ui, Vec2, vec2};
+use eframe::egui::{self, Key, Ui, Vec2, vec2};
+use wiz_ui::settings::{
+    SettingsPage, SettingsState, SettingsWindow, palette_card_with, settings_card, settings_view,
+};
 use wiz_ui::{Button, Dialog, Dropdown, Empty, Icon, Role, Row, Slider, Tile, Toast, Toasts};
 
 use crate::states::{CHANGE, Sample, State, Target};
@@ -429,4 +432,154 @@ pub fn empty() -> Vec<Sample> {
     let states = [Normal, Hover, Pressed, Focused, Off, Error];
     each(&mut out, "", vec2(300.0, 220.0), &states, nothing);
     out
+}
+
+/// The box over the window that holds the settings, at this size.
+fn settings_window(ui: &mut Ui, _: State) -> Option<Target> {
+    const PAGES: [SettingsPage<'static>; 2] = [
+        SettingsPage {
+            id: "requests",
+            title: "Requests",
+            keywords: &["timeout"],
+        },
+        SettingsPage {
+            id: "appearance",
+            title: "Appearance",
+            keywords: &["palette"],
+        },
+    ];
+    let mut state = SettingsState::default();
+    SettingsWindow::new()
+        .size(660.0, 390.0)
+        .footer("Changes apply right away.")
+        .show(ui.ctx(), |ui| {
+            settings_view(ui, &mut state, &PAGES, |ui, _| {
+                settings_card(
+                    ui,
+                    "Request timeout",
+                    Some("Stop waiting for a request after this time."),
+                    |ui| {
+                        let mut seconds = 30;
+                        let choices = [(30, "30 seconds"), (60, "60 seconds")];
+                        wiz_ui::dropdown(ui, "Timeout", &mut seconds, &choices);
+                    },
+                );
+                settings_card(ui, "Display", None, |ui| {
+                    wiz_ui::checkbox(ui, &mut true, "Prefer formatted JSON");
+                });
+            });
+        });
+    None
+}
+
+fn name_field(ui: &mut Ui, label: &str, text: &str) {
+    ui.label(label);
+    let mut text = text.to_owned();
+    let field = wiz_ui::text_edit(ui, &mut text).desired_width(f32::INFINITY);
+    ui.add(field);
+}
+
+fn save_request(ui: &mut Ui, _: State) -> Option<Target> {
+    Dialog::new(
+        "Save request",
+        "Saved requests stay in this session until you export the collection.",
+    )
+    .yes("Save")
+    .show_with(ui.ctx(), |ui| name_field(ui, "Request name", "GET health"));
+    None
+}
+
+fn new_partition(ui: &mut Ui, _: State) -> Option<Target> {
+    Dialog::new("New partition", "")
+        .yes("Create partition")
+        .ready(false)
+        .error("The size is larger than the free region.")
+        .show_with(ui.ctx(), |ui| {
+            name_field(ui, "Name", "Data");
+            name_field(ui, "Size", "900 GiB");
+        });
+    None
+}
+
+fn delete_forever(ui: &mut Ui, _: State) -> Option<Target> {
+    let _ = Dialog::new(
+        "Delete 3 items forever?",
+        "They skip the bin and cannot be brought back.",
+    )
+    .yes("Delete")
+    .no("Keep")
+    .danger()
+    .show(ui.ctx());
+    None
+}
+
+fn delete_location(ui: &mut Ui, _: State) -> Option<Target> {
+    Dialog::new("Remove the network location?", "The files on it stay.")
+        .yes("Remove")
+        .no("Keep")
+        .danger()
+        .show_with(ui.ctx(), |ui| {
+            wiz_ui::checkbox(ui, &mut false, "Forget its last scan too");
+        });
+    None
+}
+
+/// The palette card after a choice that could not be saved.
+fn palette_not_saved() -> impl FnMut(&mut Ui, State) -> Option<Target> {
+    let mut step = 0;
+    move |ui, _| {
+        step += 1;
+        // Open the list, go down once and choose, as a person would.
+        let press = match step {
+            3 => Some(Key::Enter),
+            5 => Some(Key::ArrowDown),
+            7 => Some(Key::Enter),
+            _ => None,
+        };
+        if let Some(key) = press {
+            ui.input_mut(|input| {
+                input.events.push(egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            });
+        }
+        let response = palette_card_with(ui, crate::PRODUCT, |_| {
+            Err(std::io::Error::other("access is denied"))
+        });
+        if step == 1 {
+            response.request_focus();
+        }
+        None
+    }
+}
+
+pub fn dialogs() -> Vec<Sample> {
+    let dialog = vec2(400.0, 300.0);
+    vec![
+        sample("Ordinary, with a field", dialog, Normal, save_request),
+        sample("Dangerous", dialog, Normal, delete_forever),
+        sample("Dangerous, with a choice", dialog, Normal, delete_location),
+        sample("With an error", vec2(400.0, 420.0), Normal, new_partition),
+    ]
+}
+
+pub fn settings() -> Vec<Sample> {
+    vec![
+        sample(
+            "Settings window",
+            vec2(740.0, 480.0),
+            Normal,
+            settings_window,
+        ),
+        sample(
+            "A palette that was not saved",
+            vec2(400.0, 230.0),
+            Normal,
+            palette_not_saved(),
+        ),
+    ]
 }

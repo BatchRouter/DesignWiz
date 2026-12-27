@@ -55,7 +55,7 @@ Serve [designwiz.css](designwiz.css) directly or import `@batchrouter/designwiz/
 
 ### Build a desktop app
 
-`wiz-ui` in [crates/wiz-ui](crates/wiz-ui) has the window header, colors, icons, buttons, fields, menus, dialogs, tabs, lists, progress bars, settings pages and movements of the Wiz apps, for [egui](https://github.com/emilk/egui). It works on Windows, Linux and macOS.
+`wiz-ui` in [crates/wiz-ui](crates/wiz-ui) has the window header, colors, icons, buttons, fields, search fields, menus, dialogs, notices, cards, tabs, lists, sortable table headers, progress bars, settings pages and windows, and movements of the Wiz apps, for [egui](https://github.com/emilk/egui). It works on Windows, Linux and macOS.
 
 ```toml
 [dependencies]
