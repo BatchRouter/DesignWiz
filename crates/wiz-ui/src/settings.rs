@@ -4,16 +4,24 @@
 //! box, and the selected page fills the space beside it. Each page groups
 //! related controls in cards. Apps keep their own pages, wording and logic.
 
+use std::io;
+
 use egui::{
-    Align, CornerRadius, Event, Frame, Key, KeyboardShortcut, Layout, Margin, ModifierNames,
-    Modifiers, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, WidgetInfo,
-    WidgetType, vec2,
+    Align, Context, CornerRadius, Event, Frame, Id, Key, KeyboardShortcut, Layout, Margin,
+    ModifierNames, Modifiers, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, Vec2,
+    WidgetInfo, WidgetType, vec2,
 };
 
 use crate::{
     CONTROL_HEIGHT,
-    control::{PANEL_RADIUS, RADIUS, Touch},
+    button::Button,
+    control::{self, PANEL_RADIUS, RADIUS, Touch},
+    dialog, fonts,
+    icons::Icon,
+    metrics,
     motion::Speed,
+    notice::Notice,
+    palette::Product,
     tokens,
 };
 
@@ -440,6 +448,199 @@ pub fn settings_card<R>(
         .inner;
     ui.add_space(4.0);
     inner
+}
+
+/// The box over the window that holds the settings: a title, a button that
+/// closes it, what the app draws in it, such as [`settings_view`], and perhaps
+/// a line below. The rest of the window is dimmed and takes no clicks.
+///
+/// ```
+/// # egui::__run_test_ui(|ui| {
+/// use wiz_ui::settings::{SettingsPage, SettingsState, SettingsWindow, settings_view};
+/// # let mut open = true;
+/// let pages = [SettingsPage { id: "view", title: "View", keywords: &[] }];
+/// let mut state = SettingsState::default();
+/// let close = SettingsWindow::new().show(ui.ctx(), |ui| {
+///     settings_view(ui, &mut state, &pages, |_ui, _page| {});
+/// });
+/// if close {
+///     open = false;
+/// }
+/// # });
+/// ```
+#[must_use = "Show it with `show`"]
+pub struct SettingsWindow<'a> {
+    title: &'a str,
+    size: Vec2,
+    footer: Option<&'a str>,
+    keep_open: bool,
+    busy: bool,
+}
+
+impl Default for SettingsWindow<'_> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<'a> SettingsWindow<'a> {
+    pub fn new() -> Self {
+        Self {
+            title: "Settings",
+            size: vec2(720.0, 480.0),
+            footer: None,
+            keep_open: false,
+            busy: false,
+        }
+    }
+
+    pub fn title(mut self, title: &'a str) -> Self {
+        self.title = title;
+        self
+    }
+
+    /// The size inside the box, 720 by 480 without this. A small window makes
+    /// it smaller.
+    pub fn size(mut self, width: f32, height: f32) -> Self {
+        self.size = vec2(width, height);
+        self
+    }
+
+    /// A quiet line at the bottom, such as "Changes apply right away."
+    pub fn footer(mut self, text: &'a str) -> Self {
+        self.footer = Some(text);
+        self
+    }
+
+    /// Escape and a click outside do nothing while `keep` is true, for example
+    /// while a shortcut is being recorded. The close button still counts.
+    pub fn keep_open(mut self, keep: bool) -> Self {
+        self.keep_open = keep;
+        self
+    }
+
+    /// Something is still being saved: nothing closes it, and the close button
+    /// is off.
+    pub fn busy(mut self, busy: bool) -> Self {
+        self.busy = busy;
+        self
+    }
+
+    /// Call this in every frame while the settings are open. `true` means
+    /// close them.
+    pub fn show(self, context: &Context, contents: impl FnOnce(&mut Ui)) -> bool {
+        let id = Id::new("wiz_settings_window");
+        dialog::age(context, id);
+        let frame = dialog::frame(context);
+        let room = context.content_rect().size()
+            - frame.total_margin().sum()
+            - Vec2::splat(metrics::SECTION_GAP);
+        let size = self.size.min(room).max(Vec2::ZERO);
+        let modal = dialog::modal(context, id, frame).show(context, |ui| {
+            ui.set_width(size.x);
+            ui.set_height(size.y);
+            self.contents(ui, contents)
+        });
+        // Asked for in any case, so that Escape does not reach what is behind.
+        let outside = modal.should_close() && !self.keep_open;
+        !self.busy && (modal.inner || outside)
+    }
+
+    /// Returns whether the close button was clicked.
+    fn contents(&self, ui: &mut Ui, contents: impl FnOnce(&mut Ui)) -> bool {
+        let palette = crate::palette(ui.ctx());
+        let width = ui.available_width();
+        let bar = vec2(width, CONTROL_HEIGHT);
+        let close = ui
+            .allocate_ui_with_layout(bar, Layout::right_to_left(Align::Center), |ui| {
+                let button = Button::quiet(Icon::Close, "Close");
+                let close = ui.add_enabled(!self.busy, button).clicked();
+                let room = ui.available_width();
+                let title = control::line(ui, self.title, tokens::PAGE, fonts::HEADING, room);
+                let size = vec2(room.max(0.0), CONTROL_HEIGHT);
+                let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
+                response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, self.title));
+                let at = rect.left_center() - vec2(0.0, title.size().y * 0.5);
+                ui.painter().galley(at, title, palette.text);
+                close
+            })
+            .inner;
+        ui.add_space(metrics::SPACE[0]);
+
+        let footer = self.footer.map(|text| {
+            let font = egui::FontId::proportional(metrics::CAPTION);
+            let color = palette.muted;
+            (
+                text,
+                ui.painter().layout(text.to_owned(), font, color, width),
+            )
+        });
+        // The line and the space around it come with the text.
+        let below = footer.as_ref().map_or(0.0, |(_, galley)| {
+            galley.size().y + metrics::SPACE[1] + 2.0 * ui.spacing().item_spacing.y
+        });
+        let body = vec2(width, (ui.available_height() - below).max(0.0));
+        ui.allocate_ui_with_layout(body, Layout::top_down(Align::Min), |ui| {
+            ui.set_min_size(body);
+            contents(ui);
+        });
+        if let Some((text, galley)) = footer {
+            ui.add(egui::Separator::default().spacing(metrics::SPACE[1]));
+            let (rect, response) = ui.allocate_exact_size(galley.size(), Sense::hover());
+            response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, text));
+            ui.painter().galley(rect.min, galley, palette.muted);
+        }
+        close
+    }
+}
+
+/// A card that chooses the palette all Wiz apps share, and saves the choice.
+/// `app` is the app it is in, whose colors come back when nothing is chosen.
+/// Why a choice was not saved is said below.
+pub fn palette_card(ui: &mut Ui, app: Product) -> Response {
+    palette_card_with(ui, app, crate::theme::write)
+}
+
+/// [`palette_card`] that saves with `save`, for a preview or a test that must
+/// not touch the person's own choice.
+pub fn palette_card_with(
+    ui: &mut Ui,
+    app: Product,
+    save: impl FnOnce(Option<Product>) -> io::Result<()>,
+) -> Response {
+    let failed = ui.id().with("wiz_palette_card");
+    settings_card(
+        ui,
+        "Wiz palette",
+        Some("One palette for all Wiz apps. Without one, each app has its own colors."),
+        |ui| {
+            let current = crate::theme::selected(ui.ctx());
+            let mut chosen = current;
+            let options: Vec<(Option<Product>, &str)> =
+                std::iter::once((None, "Each app's own colors"))
+                    .chain(Product::ALL.map(|product| (Some(product), product.name())))
+                    .collect();
+            let response = crate::dropdown(ui, "Palette", &mut chosen, &options);
+            if chosen != current {
+                match save(chosen) {
+                    Ok(()) => {
+                        crate::theme::apply(ui.ctx(), app, chosen);
+                        ui.data_mut(|data| data.remove::<String>(failed));
+                    }
+                    Err(error) => {
+                        let message = format!("Could not save the palette: {error}");
+                        ui.data_mut(|data| data.insert_temp(failed, message));
+                        ui.ctx().request_repaint();
+                    }
+                }
+            }
+            if let Some(error) = ui.data(|data| data.get_temp::<String>(failed)) {
+                ui.add_space(metrics::SPACE[0]);
+                let _ = Notice::error(&error).show(ui);
+            }
+            response
+        },
+    )
 }
 
 /// State of a [`shortcut_recorder`].
@@ -1034,5 +1235,163 @@ mod tests {
             });
         });
         assert_eq!(drawn.as_deref(), Some("sources"));
+    }
+
+    /// The settings window with the middle of the named button, if there is one.
+    struct Open {
+        context: Context,
+        keep: bool,
+        busy: bool,
+    }
+
+    impl Open {
+        fn new(keep: bool, busy: bool) -> Self {
+            let open = Self {
+                context: crate::control::testing::context(),
+                keep,
+                busy,
+            };
+            for _ in 0..3 {
+                assert!(!open.frame(vec![]));
+            }
+            open
+        }
+
+        fn draw(&self, ui: &mut Ui) -> bool {
+            SettingsWindow::new()
+                .size(660.0, 390.0)
+                .footer("Changes apply right away.")
+                .keep_open(self.keep)
+                .busy(self.busy)
+                .show(ui.ctx(), |ui| {
+                    settings_view(ui, &mut SettingsState::default(), &PAGES, |_, _| {});
+                })
+        }
+
+        fn frame(&self, events: Vec<Event>) -> bool {
+            crate::control::testing::frame(&self.context, events, |ui| self.draw(ui))
+        }
+
+        fn output(&self) -> egui::FullOutput {
+            use crate::control::testing::frame_at;
+            frame_at(&self.context, None, vec![], |ui| self.draw(ui)).1
+        }
+
+        fn click(&self, at: egui::Pos2) -> bool {
+            crate::control::testing::click(&self.context, at, |ui| self.draw(ui))
+        }
+
+        fn place(&self, label: &str) -> egui::Pos2 {
+            let bounds = crate::control::testing::node(&self.output(), label)
+                .bounds()
+                .expect("a place");
+            let scale = f64::from(self.context.pixels_per_point());
+            egui::pos2(
+                ((bounds.x0 + bounds.x1) * 0.5 / scale) as f32,
+                ((bounds.y0 + bounds.y1) * 0.5 / scale) as f32,
+            )
+        }
+    }
+
+    #[test]
+    fn the_settings_window_closes_by_button_escape_and_outside_unless_told_not_to() {
+        use crate::control::testing::{SCREEN, key};
+
+        for (keep, busy, outside, button) in [
+            (false, false, true, true),
+            (true, false, false, true),
+            (false, true, false, false),
+        ] {
+            let open = Open::new(keep, busy);
+            assert_eq!(open.frame(key(Key::Escape)), outside);
+            open.frame(vec![]);
+            assert_eq!(open.click(egui::pos2(3.0, 3.0)), outside);
+            let close = open.place("Close");
+            assert!(SCREEN.contains(close), "{close:?}");
+            assert_eq!(open.click(close), button);
+            for label in ["Settings", "Changes apply right away."] {
+                assert!(SCREEN.contains(open.place(label)), "{label}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_small_window_makes_the_settings_window_smaller() {
+        for (width, height) in [(420.0, 320.0), (900.0, 700.0)] {
+            let context = crate::control::testing::context();
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(width, height))),
+                ..Default::default()
+            };
+            for _ in 0..3 {
+                let _ = context.run_ui(input.clone(), |ui| {
+                    SettingsWindow::new().footer("Saved.").show(ui.ctx(), |ui| {
+                        settings_view(ui, &mut SettingsState::default(), &PAGES, |_, _| {});
+                    });
+                });
+            }
+            let area = context
+                .memory(|memory| memory.area_rect(Id::new("wiz_settings_window")))
+                .expect("a window");
+            assert!(area.width() <= width && area.height() <= height, "{area:?}");
+            assert!(area.width() > width.min(720.0) - 80.0, "{area:?}");
+        }
+    }
+
+    #[test]
+    fn the_settings_window_takes_the_keyboard_from_what_is_behind() {
+        use crate::control::testing::{context, frame, key};
+
+        let context = context();
+        frame(&context, vec![], |ui| ui.button("Behind").request_focus());
+        let behind = context.memory(|memory| memory.focused());
+        let mut draw = |ui: &mut Ui| {
+            let _ = ui.button("Behind");
+            SettingsWindow::new().show(ui.ctx(), |ui| {
+                settings_view(ui, &mut SettingsState::default(), &PAGES, |_, _| {});
+            })
+        };
+        for _ in 0..3 {
+            frame(&context, vec![], &mut draw);
+        }
+        frame(&context, key(Key::Tab), &mut draw);
+        frame(&context, vec![], &mut draw);
+        let focused = context.memory(|memory| memory.focused());
+        assert!(focused.is_some() && focused != behind);
+    }
+
+    #[test]
+    fn a_chosen_palette_is_saved_and_a_failure_is_said() {
+        use crate::control::testing::{context, frame, frame_at, key, node};
+
+        for fails in [false, true] {
+            let context = context();
+            let saved = std::cell::Cell::new(None);
+            let mut draw = |ui: &mut Ui| {
+                palette_card_with(ui, Product::WatchWiz, |chosen| {
+                    saved.set(chosen);
+                    if fails {
+                        Err(io::Error::other("the disk is full"))
+                    } else {
+                        Ok(())
+                    }
+                })
+            };
+            frame(&context, vec![], &mut draw).request_focus();
+            frame(&context, vec![], &mut draw);
+            for press in [Key::Enter, Key::ArrowDown, Key::Enter] {
+                frame(&context, key(press), &mut draw);
+                frame(&context, vec![], &mut draw);
+            }
+            assert_eq!(saved.get(), Some(Product::CoreWiz));
+            let message = "Error: Could not save the palette: the disk is full";
+            let output = frame_at(&context, None, vec![], &mut draw).1;
+            if fails {
+                node(&output, message);
+                assert_eq!(crate::theme::selected(&context), None);
+            } else {
+                assert_eq!(crate::theme::selected(&context), Some(Product::CoreWiz));
+            }
+        }
     }
 }
