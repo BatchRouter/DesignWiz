@@ -214,6 +214,7 @@ pub fn activity_bar(ui: &mut egui::Ui) {
 }
 
 pub mod button;
+pub mod card;
 mod control;
 pub mod dialog;
 pub mod dropdown;
@@ -225,14 +226,17 @@ pub mod icons;
 pub mod mark;
 pub mod motion;
 mod native;
+pub mod notice;
 pub mod palette;
 pub mod pictures;
 pub mod progress;
 pub mod raster;
 pub mod row;
+pub mod search;
 pub mod selection;
 pub mod settings;
 pub mod slider;
+pub mod sort;
 #[cfg(feature = "window")]
 pub mod start;
 pub mod tabs;
@@ -246,18 +250,22 @@ pub mod watch;
 pub mod window;
 
 pub use button::{Button, Role};
+pub use card::card;
 pub use dialog::Dialog;
 pub use dropdown::{Dropdown, dropdown};
 pub use empty::Empty;
 pub use frame::{Corners, Frame, Line};
 pub use header::{Header, HeaderBar};
 pub use icons::Icon;
+pub use notice::{Notice, NoticeAnswer};
 pub use palette::{Look, Palette, Product};
 pub use pictures::pictures;
 pub use progress::{progress, progress_failed, working};
 pub use row::Row;
+pub use search::SearchField;
 pub use selection::{checkbox, radio_value, switch, switch_at};
 pub use slider::Slider;
+pub use sort::{Column, sort_header};
 pub use tabs::tabs;
 pub use tile::{Tile, TileResponse};
 pub use toast::{Toast, Toasts};

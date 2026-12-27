@@ -6,6 +6,7 @@
 
 mod demo;
 mod samples;
+mod shared;
 mod states;
 
 use std::{collections::HashMap, path::PathBuf};
@@ -36,9 +37,13 @@ enum Page {
     Controls,
     Motion,
     Transfer,
+    Shared,
+    Places,
+    Dialogs,
+    Settings,
 }
 
-const PAGES: [(Page, &str); 15] = [
+const PAGES: [(Page, &str); 19] = [
     (Page::Basics, "Basics"),
     (Page::Dropdown, "Dropdown"),
     (Page::Tabs, "Tabs"),
@@ -54,6 +59,10 @@ const PAGES: [(Page, &str); 15] = [
     (Page::Controls, "Controls"),
     (Page::Motion, "Motion"),
     (Page::Transfer, "Transfer"),
+    (Page::Shared, "Shared"),
+    (Page::Places, "Places"),
+    (Page::Dialogs, "Dialogs"),
+    (Page::Settings, "Settings"),
 ];
 
 /// Saving one picture of each page.
@@ -65,14 +74,19 @@ struct Pictures {
     failed: bool,
 }
 
+/// What samples were drawn for: the page, the palette, light, high contrast,
+/// the scale and how wide they may be.
+type Taken = (Page, Product, bool, bool, u32, u16);
+
 struct Gallery {
     page: Page,
     palette: Product,
     look: Look,
     animations: bool,
     demo: demo::Demo,
+    shared: shared::Shared,
     /// The samples of the pages that were opened, for one palette and scale.
-    taken: HashMap<(Page, Product, bool, bool, u32), Vec<states::Picture>>,
+    taken: HashMap<Taken, Vec<states::Picture>>,
     // What can be tried at the top of a page.
     fruit: u32,
     view: u8,
@@ -90,6 +104,7 @@ impl Gallery {
             look,
             animations: pictures.is_none(),
             demo: demo::Demo::default(),
+            shared: shared::Shared::default(),
             taken: HashMap::new(),
             fruit: 1,
             view: 0,
@@ -184,18 +199,34 @@ impl Gallery {
             Page::Controls => return self.demo.controls(ui),
             Page::Motion => return self.demo.motion(ui),
             Page::Transfer => return self.demo.copy.show(ui),
+            Page::Shared => return self.shared.show(ui),
+            Page::Places => return self.shared.places(ui),
+            Page::Dialogs => samples::dialogs,
+            Page::Settings => samples::settings,
         };
         self.try_it(ui);
         let scale = ui.ctx().pixels_per_point();
         let (palette, look) = (self.palette, self.look);
         let key = (look.light, look.contrast);
+        // A sample is no wider than the page, to show what a narrow window does.
+        let room = ui.available_width().floor().min(800.0);
         let taken = self
             .taken
-            .entry((self.page, palette, key.0, key.1, scale.to_bits()))
+            .entry((
+                self.page,
+                palette,
+                key.0,
+                key.1,
+                scale.to_bits(),
+                room as u16,
+            ))
             .or_insert_with(|| {
                 samples()
                     .iter_mut()
-                    .map(|sample| states::take(sample, PRODUCT, palette, look, scale))
+                    .map(|sample| {
+                        sample.size.x = sample.size.x.min(room);
+                        states::take(sample, PRODUCT, palette, look, scale)
+                    })
                     .collect()
             });
         states::show(ui, taken);
@@ -255,10 +286,16 @@ impl eframe::App for Gallery {
             root.ctx()
                 .all_styles_mut(|style| style.animation_time = length);
         }
+        // A window as narrow as the narrowest app has no room for the list of
+        // pages and the switches.
+        let narrow = root.ctx().content_rect().width() < 600.0;
         Header::new(PRODUCT)
             .title("Gallery")
             .window()
             .show_inside(root, |bar| {
+                if narrow {
+                    return;
+                }
                 bar.trailing(|ui| {
                     if ui
                         .add(Button::new(Role::Quiet, None, "Next palette"))
@@ -281,7 +318,7 @@ impl eframe::App for Gallery {
         egui::Panel::left("pages")
             .resizable(false)
             .exact_size(150.0)
-            .show_inside(root, |ui| {
+            .show_animated_inside(root, !narrow, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     ui.spacing_mut().item_spacing.y = 4.0;
                     for (page, name) in PAGES {
@@ -345,7 +382,20 @@ fn main() -> Result<(), String> {
         pictures = folder;
     }
     let mut look = Look::default();
+    let (mut width, mut zoom) = (1200.0, 1.0);
+    let mut palette = PRODUCT;
+    let mut moving = false;
     for word in arguments {
+        if word == "narrow" {
+            width = 420.0;
+        }
+        if word == "large" {
+            zoom = 1.5;
+        }
+        if let Some(product) = Product::ALL.into_iter().find(|it| it.key() == word) {
+            palette = product;
+        }
+        moving |= word == "moving";
         look.light |= word == "light";
         look.contrast |= word == "contrast";
         if let Some(corners) = wiz_ui::Corners::from_key(&word) {
@@ -365,7 +415,7 @@ fn main() -> Result<(), String> {
         .unwrap_or(Page::Basics);
     let viewport = window::frameless(ViewportBuilder::default())
         .with_title("Gallery")
-        .with_inner_size([1200., 1120.]);
+        .with_inner_size([width, 1120.]);
     let options = eframe::NativeOptions {
         viewport,
         ..Default::default()
@@ -376,7 +426,14 @@ fn main() -> Result<(), String> {
         Box::new(move |creation| {
             wiz_ui::configure_product_local(&creation.egui_ctx, PRODUCT);
             wiz_ui::theme::apply_look(&creation.egui_ctx, PRODUCT, look);
-            Ok(Box::new(Gallery::new(page, look, pictures)))
+            creation.egui_ctx.set_zoom_factor(zoom);
+            let mut gallery = Gallery::new(page, look, pictures);
+            gallery.animations |= moving;
+            if palette != PRODUCT {
+                wiz_ui::theme::apply(&creation.egui_ctx, PRODUCT, Some(palette));
+                gallery.palette = palette;
+            }
+            Ok(Box::new(gallery))
         }),
     )
 }

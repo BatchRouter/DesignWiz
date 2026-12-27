@@ -133,6 +133,15 @@ pub const DANGER: Color32 = hex(tokens::DANGER_COLOR);
 /// every app too. [`Palette::warning`] also fits the light look.
 pub const WARNING: Color32 = hex(tokens::WARNING_COLOR);
 
+/// For what went well, on a dark background. [`Palette::success`] also fits
+/// the light look.
+pub const SUCCESS: Color32 = hex(tokens::SUCCESS_COLOR);
+
+/// For what is only good to know, on a dark background. It does not follow the
+/// accent, which in some apps is as red as a failure. [`Palette::info`] also
+/// fits the light look.
+pub const INFO: Color32 = hex(tokens::INFO_COLOR);
+
 /// The colours one app draws with. `bg`, `panel`, `line`, `muted` and `accent`
 /// come from the product's website palette; the rest are derived from them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -161,6 +170,10 @@ pub struct Palette {
     pub danger: Color32,
     /// What needs a look and has not failed.
     pub warning: Color32,
+    /// What went well.
+    pub success: Color32,
+    /// What is only good to know.
+    pub info: Color32,
     /// Whether this is dark text on a light background.
     pub light: bool,
 }
@@ -184,6 +197,8 @@ impl Palette {
         active: Color32::from_rgb(49, 72, 72),
         danger: DANGER,
         warning: WARNING,
+        success: SUCCESS,
+        info: INFO,
         light: false,
     };
 
@@ -202,6 +217,8 @@ impl Palette {
             active: mix(to_hex(surface), accent, tokens::ACTIVE_PART),
             danger: DANGER,
             warning: WARNING,
+            success: SUCCESS,
+            info: INFO,
             light: false,
         }
     }
@@ -232,6 +249,8 @@ impl Palette {
         palette.accent = readable(accent, palette.ink, Color32::WHITE, READABLE);
         palette.danger = danger;
         palette.warning = warning;
+        palette.success = clear(SUCCESS);
+        palette.info = clear(INFO);
         palette
     }
 
@@ -257,6 +276,8 @@ impl Palette {
             active,
             danger: deep(DANGER, |color| contrast(color, ground) >= READABLE),
             warning: deep(WARNING, |color| contrast(color, ground) >= READABLE),
+            success: deep(SUCCESS, |color| contrast(color, ground) >= READABLE),
+            info: deep(INFO, |color| contrast(color, ground) >= READABLE),
             light: true,
         }
     }
@@ -294,6 +315,8 @@ impl Palette {
             active,
             danger: clear(DANGER),
             warning: clear(WARNING),
+            success: clear(SUCCESS),
+            info: clear(INFO),
             light,
         }
     }
@@ -471,6 +494,8 @@ mod tests {
                 ("accent", palette.accent, colored),
                 ("danger", palette.danger, colored),
                 ("warning", palette.warning, colored),
+                ("success", palette.success, colored),
+                ("info", palette.info, colored),
             ] {
                 let found = contrast(color, ground);
                 assert!(found >= least, "{what}: {name} has {found} on {ground:?}");
