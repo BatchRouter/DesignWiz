@@ -209,12 +209,42 @@ fn view<R>(
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
+                        let before = focus_drawn(ui);
                         result = Some(page(ui, current.id));
+                        follow_focus(ui, before);
                     });
             });
         });
     });
     result
+}
+
+/// The control with the keyboard, if it is already drawn in this frame.
+fn focus_drawn(ui: &Ui) -> Option<egui::Id> {
+    let focused = ui.memory(|memory| memory.focused())?;
+    ui.ctx()
+        .viewport(|view| view.this_pass.widgets.contains(focused))
+        .then_some(focused)
+}
+
+/// Brings the control that a key went to into view. What was drawn before the
+/// page is not on it.
+fn follow_focus(ui: &Ui, before: Option<egui::Id>) {
+    let now = focus_drawn(ui).filter(|_| before.is_none());
+    let seen = ui.id().with("wiz_settings_focus");
+    let last = ui.data_mut(|data| {
+        let last = data.get_temp::<Option<egui::Id>>(seen).flatten();
+        data.insert_temp(seen, now);
+        last
+    });
+    // Under the pointer nothing may move away.
+    let pointer = ui.input(|input| input.pointer.any_down() || input.pointer.any_released());
+    if now == last || pointer {
+        return;
+    }
+    if let Some(control) = now.and_then(|id| ui.ctx().read_response(id)) {
+        ui.scroll_to_rect(control.rect.expand(metrics::SPACE[2]), None);
+    }
 }
 
 /// Where the page comes from: 1 is the right, for a page further down the list
@@ -907,6 +937,56 @@ mod tests {
         let focused = context.memory(|memory| memory.focused()).unwrap();
         let entry = context.read_response(focused).unwrap();
         assert!(SCREEN.contains_rect(entry.rect), "{:?}", entry.rect);
+    }
+
+    #[test]
+    fn the_page_follows_the_keyboard_and_not_the_pointer() {
+        use crate::control::testing::{SCREEN, context, frame, key};
+
+        let page = [SettingsPage {
+            id: "one",
+            title: "One",
+            keywords: &[],
+        }];
+        let context = context();
+        let mut state = SettingsState::default();
+        let mut draw = |events| {
+            let mut rects = Vec::new();
+            frame(&context, events, |ui| {
+                settings_view(ui, &mut state, &page, |ui, _| {
+                    rects = (0..60)
+                        .map(|number| ui.button(format!("Option {number}")).rect)
+                        .collect();
+                });
+            });
+            rects
+        };
+        let top = draw(vec![])[0].top();
+        // The search field, the page in the list, and then forty options.
+        for _ in 0..42 {
+            draw(key(egui::Key::Tab));
+        }
+        for _ in 0..90 {
+            draw(vec![]);
+        }
+        let focused = context.memory(|memory| memory.focused()).unwrap();
+        let rects = draw(vec![]);
+        let option = context.read_response(focused).unwrap().rect;
+        assert_eq!(option, rects[39]);
+        assert!(SCREEN.contains_rect(option), "{option}");
+        assert!(rects[0].top() < top);
+        // The wheel can still move it out of view.
+        let wheel = egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: vec2(0.0, 5000.0),
+            phase: egui::TouchPhase::Move,
+            modifiers: egui::Modifiers::NONE,
+        };
+        draw(vec![egui::Event::PointerMoved(option.center()), wheel]);
+        for _ in 0..90 {
+            draw(vec![]);
+        }
+        assert_eq!(draw(vec![])[0].top(), top);
     }
 
     #[test]
