@@ -41,7 +41,7 @@ body[data-wiz-product="taskwiz"] {
   --panel: #192532;
   --terminal: #0c141f;
   --line: #344658;
-  --accent: #8dceff;
+  --accent: #82c9ff;
 }
 a { color: var(--accent); text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: .14em; }
@@ -57,8 +57,8 @@ main:focus { outline: none; }
   padding-inline: var(--wiz-gutter, 1.25rem);
 }
 h1, h2, h3 { margin: 0; font-weight: 680; line-height: 1.12; }
-h1 { max-width: 13ch; font-size: clamp(2.4rem, 5.3vw, 4.8rem); letter-spacing: -.067em; }
-h2 { font-size: clamp(1.75rem, 3.25vw, 2.65rem); letter-spacing: -.045em; }
+h1 { max-width: 13ch; font-size: var(--wiz-h1); letter-spacing: var(--wiz-h1-spacing); }
+h2 { font-size: var(--wiz-h2); letter-spacing: var(--wiz-h2-spacing); }
 h3 { font-size: 1.125rem; letter-spacing: -.018em; }
 p { margin: .7rem 0 0; }
 code { font: .9em var(--wiz-mono, monospace); }
@@ -86,10 +86,10 @@ pre code { font: inherit; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
+  min-height: var(--wiz-button-height);
   padding-inline: .95rem;
   border: 1px solid var(--line);
-  border-radius: .45rem;
+  border-radius: var(--wiz-button-radius);
   color: var(--text);
   font-weight: 680;
   text-decoration: none;
@@ -240,7 +240,6 @@ body[data-wiz-product="taskwiz"] .hero-grid { gap: clamp(1.75rem, 3.7vw, 3rem); 
 body[data-wiz-product="taskwiz"] .terminal figcaption { border-top: 1px solid var(--line); border-bottom: 0; }
 body[data-wiz-product="taskwiz"] .terminal pre { padding: 0; }
 body[data-wiz-product="taskwiz"] .ewz-panel p a { text-underline-offset: .22em; }
-body[data-wiz-product="taskwiz"] .wiz-chrome { --wiz-chrome-accent: #8dceff; }
 .desktop-preview img { display: block; width: 100%; height: auto; }
 .offline-download {
   margin-top: 1.3rem;
@@ -248,3 +247,7 @@ body[data-wiz-product="taskwiz"] .wiz-chrome { --wiz-chrome-accent: #8dceff; }
   border-inline-start: 3px solid var(--accent);
 }
 .offline-download p { color: var(--muted); }
+@media (max-width: 40rem) {
+  .terminal pre, .example pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+p + .install-card { margin-top: 1rem; }

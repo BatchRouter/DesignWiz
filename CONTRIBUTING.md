@@ -14,10 +14,10 @@ Maintainers promote verified changes from `dev` to `main` by pull request.
 
 ## Check your changes
 
-Use Node.js 20 or newer. Run `npm test` and open [index.html](index.html) locally to exercise the affected controls. Check keyboard navigation and a narrow browser viewport. The hosted build needs a CoreWiz checkout at the revision in [tokens.json](tokens.json).
+Use Node.js 20 or newer. Run `npm test` and open [index.html](index.html) locally to exercise the affected controls. Check keyboard navigation and a narrow browser viewport.
 
 ```sh
-node gallery.mjs ../CoreWiz
+node gallery.mjs
 ```
 
 Include the affected component and theme in the pull request. Shared Rust controls are in [crates/wiz-ui](crates/wiz-ui): run `cargo test --workspace` and look at the affected page of the [gallery of the apps](examples/gallery/README.md). Change colors and sizes in [tokens.json](tokens.json) and run `node tokens.mjs`.
