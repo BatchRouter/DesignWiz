@@ -31,6 +31,7 @@ pub struct Header<'a> {
     product: Product,
     id: egui::Id,
     window: bool,
+    plain: bool,
     title: Option<&'a str>,
     mark: Mark<'a>,
 }
@@ -73,6 +74,7 @@ impl<'a> Header<'a> {
             product,
             id: egui::Id::new("wiz_ui_header"),
             window: false,
+            plain: false,
             title: None,
             mark: Mark::Product,
         }
@@ -108,6 +110,13 @@ impl<'a> Header<'a> {
         self
     }
 
+    /// In the color of the window and without a line below, for a window whose
+    /// page starts right under it.
+    pub fn plain(mut self) -> Self {
+        self.plain = true;
+        self
+    }
+
     /// Show the header as a top panel of `root_ui`.
     pub fn show_inside<R>(
         self,
@@ -120,7 +129,11 @@ impl<'a> Header<'a> {
             .show_separator_line(false)
             .frame(
                 Frame::new()
-                    .fill(palette.bg)
+                    .fill(if self.plain {
+                        palette.panel
+                    } else {
+                        palette.bg
+                    })
                     .inner_margin(Margin {
                         left: 16,
                         right: if self.window { WINDOW_MARGIN as i8 } else { 16 },
@@ -129,12 +142,14 @@ impl<'a> Header<'a> {
                     .stroke(Stroke::NONE),
             )
             .show_inside(root_ui, |ui| {
-                let border = ui.max_rect();
-                ui.painter().hline(
-                    border.x_range().expand(16.0),
-                    border.bottom() - 0.5,
-                    Stroke::new(1.0_f32, palette.line),
-                );
+                if !self.plain {
+                    let border = ui.max_rect();
+                    ui.painter().hline(
+                        border.x_range().expand(16.0),
+                        border.bottom() - 0.5,
+                        Stroke::new(1.0_f32, palette.line),
+                    );
+                }
                 self.contents(ui, add_contents)
             })
             .inner
