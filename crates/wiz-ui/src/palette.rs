@@ -31,10 +31,11 @@ pub enum Product {
     BootWiz,
     SortWiz,
     LoginWiz,
+    TermWiz,
 }
 
 impl Product {
-    pub const ALL: [Self; 23] = [
+    pub const ALL: [Self; 24] = [
         Self::CoreWiz,
         Self::ShellWiz,
         Self::StartWiz,
@@ -58,6 +59,7 @@ impl Product {
         Self::BootWiz,
         Self::SortWiz,
         Self::LoginWiz,
+        Self::TermWiz,
     ];
 
     /// The public product name.
@@ -86,6 +88,7 @@ impl Product {
             Self::BootWiz => "BootWiz",
             Self::SortWiz => "SortWiz",
             Self::LoginWiz => "LoginWiz",
+            Self::TermWiz => "TermWiz",
         }
     }
 
@@ -115,6 +118,7 @@ impl Product {
             Self::BootWiz => "bootwiz",
             Self::SortWiz => "sortwiz",
             Self::LoginWiz => "loginwiz",
+            Self::TermWiz => "termwiz",
         }
     }
 
