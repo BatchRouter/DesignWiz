@@ -476,7 +476,9 @@ pub fn settings_card<R>(
     let inner = ui
         .scope(|ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new(title).strong());
+            // Stands above the names of the options, which are bold themselves.
+            let font = fonts::font(ui.ctx(), tokens::TITLE, fonts::BRAND);
+            ui.label(RichText::new(title).font(font).color(palette.text));
             if let Some(description) = description {
                 ui.label(RichText::new(description).small().color(palette.muted));
             }
