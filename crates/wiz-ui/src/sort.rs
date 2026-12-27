@@ -8,7 +8,7 @@ use crate::{CONTROL_HEIGHT, fonts, metrics};
 /// Before and after the name in its column.
 const PAD: f32 = metrics::SPACE[1];
 /// Room for the mark that says which way, with the space beside it.
-const MARK: f32 = 14.0;
+const MARK: f32 = 16.0;
 
 /// One column of a [`sort_header`]. `width` is the app's, so that the rows
 /// below line up; a column without width is left out.

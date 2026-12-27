@@ -127,15 +127,16 @@ impl Widget for SearchField<'_> {
             pos2(icon.right() + metrics::GAP, rect.top()),
             pos2(rect.right() - end, rect.bottom()),
         );
-        let mut inside = ui.new_child(UiBuilder::new().max_rect(area));
+        // Without a frame the field is as high as its line, so the layout
+        // puts it in the middle.
+        let layout = Layout::left_to_right(egui::Align::Center);
+        let mut inside = ui.new_child(UiBuilder::new().max_rect(area).layout(layout));
         let edit = TextEdit::singleline(self.text)
             .id(id)
             .frame(Frame::NONE)
             .margin(Margin::ZERO)
             .hint_text(self.hint)
-            .desired_width(area.width())
-            .min_size(area.size())
-            .vertical_align(egui::Align::Center);
+            .desired_width(area.width());
         let mut response = inside.add(edit);
         if response.has_focus() {
             // Escape is this field's, until it has left it.
@@ -285,6 +286,28 @@ mod tests {
         send(&context, &mut text, key(Key::Tab));
         send(&context, &mut text, key(Key::Enter));
         assert_eq!(text, "");
+    }
+
+    #[test]
+    fn the_words_and_the_hint_stand_in_the_middle() {
+        let context = context();
+        for words in ["", "zip"] {
+            let mut text = words.to_owned();
+            for _ in 0..2 {
+                frame(&context, vec![], |ui| draw(ui, &mut text));
+            }
+            let (response, output) = frame_at(&context, None, vec![], |ui| draw(ui, &mut text));
+            let shown = if words.is_empty() { HINT } else { words };
+            let found = output.shapes.iter().find_map(|shape| match &shape.shape {
+                egui::Shape::Text(text) if text.galley.text() == shown => {
+                    Some(text.visual_bounding_rect())
+                }
+                _ => None,
+            });
+            let found = found.expect("the words");
+            let off = found.center().y - response.rect.center().y;
+            assert!(off.abs() <= 2.0, "{words:?}: {off}");
+        }
     }
 
     #[test]
