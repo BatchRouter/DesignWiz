@@ -129,7 +129,7 @@ mkdirSync('_site/fonts', {recursive: true});
 mkdirSync('_site/marks', {recursive: true});
 mkdirSync('_site/icons/svg', {recursive: true});
 const marks = [...html.matchAll(/<a href="(marks\/[a-z-]+\.svg)" download>/g)].map(match => match[1]);
-assert.equal(new Set(marks).size, 26);
+assert.equal(new Set(marks).size, 27);
 for (const path of [...marks, ...sunsetCatalog, ...sunsetIcons]) copyFileSync(path, join('_site', path));
 for (const file of ['demo.js', 'designwiz.css', 'LICENSE', 'NOTICE', 'fonts/wiz-inter.ttf', 'fonts/Inter-LICENSE.txt', 'fonts/SOURCE.md']) {
   copyFileSync(file, join('_site', file));
