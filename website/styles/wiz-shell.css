@@ -236,6 +236,15 @@
   --wiz-chrome-accent: #6be4bd;
 }
 
+.wiz-chrome[data-wiz-product="contextwiz"],
+.wiz-missing[data-wiz-product="contextwiz"] {
+  --wiz-chrome-bg: #111a26;
+  --wiz-chrome-raised: #192839;
+  --wiz-chrome-line: #334c64;
+  --wiz-chrome-muted: #b6cbdf;
+  --wiz-chrome-accent: #85d8ff;
+}
+
 .wiz-chrome {
   --wiz-chrome-text: #f1f5f7;
   --wiz-chrome-ink: #101818;

@@ -265,6 +265,17 @@
   --wiz-chrome-active: #2f5854;
 }
 
+.wiz-chrome[data-wiz-product="contextwiz"] {
+  --wiz-chrome-bg: #111a26;
+  --wiz-chrome-raised: #192839;
+  --wiz-chrome-line: #334c64;
+  --wiz-chrome-muted: #b6cbdf;
+  --wiz-chrome-accent: #85d8ff;
+  --wiz-chrome-surface: #223548;
+  --wiz-chrome-hover: #2e495e;
+  --wiz-chrome-active: #385970;
+}
+
 .wiz-chrome {
   --wiz-chrome-text: #f1f5f7;
   --wiz-chrome-ink: #101818;

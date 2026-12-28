@@ -115,7 +115,7 @@ The styles, header, footer, font and analytics control of the Wiz product websit
 
 ### Use the product marks
 
-The 26 Wiz product icons are part of Wiz Sunset. Download their SVGs from the [product gallery](https://batchrouter.github.io/DesignWiz/#marks) or import them through your bundler.
+The 27 Wiz product icons are part of Wiz Sunset. Download their SVGs from the [product gallery](https://batchrouter.github.io/DesignWiz/#marks) or import them through your bundler.
 
 ```js
 import spaceWizIcon from "@batchrouter/designwiz/icons/svg/spacewiz.svg";
