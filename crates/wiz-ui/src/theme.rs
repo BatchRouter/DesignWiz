@@ -71,9 +71,41 @@ pub fn animations(context: &Context) -> bool {
 
 /// Store whether Wiz apps move, and use it here at once.
 pub fn write_animations(context: &Context, on: bool) -> io::Result<()> {
-    let marker = still_path(&writable_path()?);
+    save_off_marker(&still_path(&writable_path()?), on)?;
+    set_animations(context, on);
+    context.request_repaint();
+    Ok(())
+}
+
+/// Whether settings navigation, cards and tiles have visible frames.
+/// The default is on. Performs no I/O.
+pub fn settings_borders(context: &Context) -> bool {
+    context
+        .data(|data| data.get_temp(settings_borders_id()))
+        .unwrap_or(true)
+}
+
+/// Show or hide settings frames in this context only, for example in a preview.
+pub fn apply_settings_borders(context: &Context, on: bool) {
+    context.data_mut(|data| data.insert_temp(settings_borders_id(), on));
+    context.request_repaint();
+}
+
+/// Save the settings frames choice for Wiz apps and apply it here at once.
+pub fn write_settings_borders(context: &Context, on: bool) -> io::Result<()> {
+    write_settings_borders_at(context, &writable_path()?, on)
+}
+
+fn write_settings_borders_at(context: &Context, source: &Path, on: bool) -> io::Result<()> {
+    save_off_marker(&borderless_path(source), on)?;
+    apply_settings_borders(context, on);
+    Ok(())
+}
+
+/// An absent file means the default, on. A write failure leaves the UI alone.
+fn save_off_marker(marker: &Path, on: bool) -> io::Result<()> {
     if on {
-        match fs::remove_file(&marker) {
+        match fs::remove_file(marker) {
             Err(error) if error.kind() != ErrorKind::NotFound => return Err(error),
             _ => {}
         }
@@ -81,10 +113,12 @@ pub fn write_animations(context: &Context, on: bool) -> io::Result<()> {
         if let Some(directory) = marker.parent() {
             fs::create_dir_all(directory)?;
         }
-        File::create(&marker)?;
+        OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(marker)?;
     }
-    set_animations(context, on);
-    context.request_repaint();
     Ok(())
 }
 
@@ -187,6 +221,14 @@ fn accent(text: &str) -> Option<Color32> {
 /// This file exists while animations are off.
 fn still_path(theme: &Path) -> PathBuf {
     theme.with_file_name("animations-off")
+}
+
+fn borderless_path(theme: &Path) -> PathBuf {
+    theme.with_file_name("settings-borders-off")
+}
+
+fn settings_borders_id() -> Id {
+    Id::new("wiz_ui_settings_borders")
 }
 
 fn set_animations(context: &Context, on: bool) {
@@ -336,7 +378,12 @@ pub(crate) fn configure(context: &Context, product: Product, source: Option<Path
     let files = source.as_deref().map(|path| {
         Files::new(
             context,
-            vec![path.to_owned(), look_path(path), still_path(path)],
+            vec![
+                path.to_owned(),
+                look_path(path),
+                still_path(path),
+                borderless_path(path),
+            ],
         )
     });
     let selected = source
@@ -352,6 +399,12 @@ pub(crate) fn configure(context: &Context, product: Product, source: Option<Path
         source
             .as_deref()
             .is_none_or(|path| !still_path(path).exists()),
+    );
+    apply_settings_borders(
+        context,
+        source
+            .as_deref()
+            .is_none_or(|path| !borderless_path(path).exists()),
     );
     // The plugin may be there from an earlier call.
     let mut plugin = Some(ThemeRefresh {
@@ -381,6 +434,7 @@ pub(crate) fn clear(context: &Context) {
     context.data_mut(|data| {
         data.remove::<Product>(selection_id());
         data.remove::<Look>(look_id());
+        data.remove::<bool>(settings_borders_id());
     });
     set_current(None, Look::default());
 }
@@ -439,6 +493,10 @@ impl Plugin for ThemeRefresh {
             if moving != animations(&context) {
                 set_animations(&context, moving);
             }
+            let borders = !borderless_path(source).exists();
+            if borders != settings_borders(&context) {
+                apply_settings_borders(&context, borders);
+            }
             ui.set_style(context.global_style());
             let windows: Vec<_> =
                 context.input(|input| input.raw.viewports.keys().copied().collect());
@@ -480,6 +538,7 @@ mod tests {
     impl Drop for Fixture {
         fn drop(&mut self) {
             let _ = fs::remove_file(self.preference());
+            let _ = fs::remove_file(borderless_path(&self.preference()));
             let _ = fs::remove_dir(&self.0);
         }
     }
@@ -543,6 +602,51 @@ mod tests {
             wait = output.viewport_output[&egui::ViewportId::ROOT].repaint_delay;
         }
         assert_eq!(wait, Duration::MAX);
+    }
+
+    #[test]
+    fn settings_borders_follow_the_shared_choice_and_default_to_on() {
+        let fixture = Fixture::new();
+        let path = fixture.preference();
+        let shell = Context::default();
+        let files = Context::default();
+        let preview = Context::default();
+        crate::configure_product_with_source(&shell, Product::ShellWiz, Some(path.clone()));
+        crate::configure_product_with_source(&files, Product::FileWiz, Some(path.clone()));
+        crate::configure_product_local(&preview, Product::CoreWiz);
+        assert!(settings_borders(&shell));
+        assert!(settings_borders(&files));
+
+        write_settings_borders_at(&shell, &path, false).unwrap();
+        assert!(!settings_borders(&shell));
+        check_next_frame(&files, Product::FileWiz, None);
+        assert!(!settings_borders(&files));
+        assert!(animations(&files));
+        assert!(settings_borders(&preview));
+        crate::configure_product_with_source(&files, Product::FileWiz, Some(path.clone()));
+        assert!(!settings_borders(&files));
+
+        write_settings_borders_at(&shell, &path, true).unwrap();
+        assert!(settings_borders(&shell));
+        check_next_frame(&files, Product::FileWiz, None);
+        assert!(settings_borders(&files));
+        assert!(!borderless_path(&path).exists());
+
+        apply_settings_borders(&preview, false);
+        assert!(!settings_borders(&preview));
+        assert!(!borderless_path(&path).exists());
+        crate::configure(&preview);
+        assert!(settings_borders(&preview));
+    }
+
+    #[test]
+    fn a_failed_save_keeps_the_current_settings_borders() {
+        let fixture = Fixture::new();
+        let context = Context::default();
+        let blocked = fixture.preference();
+        fs::write(&blocked, "default").unwrap();
+        assert!(write_settings_borders_at(&context, &blocked.join("theme.txt"), false).is_err());
+        assert!(settings_borders(&context));
     }
 
     #[test]
