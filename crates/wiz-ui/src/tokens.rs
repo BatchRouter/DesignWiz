@@ -36,7 +36,7 @@ pub const FRAME_SHADOW: ([i8; 2], u8) = ([0, 4], 28);
 
 /// Background, raised, line, muted and accent of each product.
 #[rustfmt::skip]
-pub const PALETTES: [(&str, [u32; 5]); 25] = [
+pub const PALETTES: [(&str, [u32; 5]); 26] = [
     ("corewiz", [0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff]),
     ("shellwiz", [0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff]),
     ("startwiz", [0x171916, 0x242720, 0x494637, 0xcecbb8, 0xf7d56f]),
@@ -62,4 +62,5 @@ pub const PALETTES: [(&str, [u32; 5]); 25] = [
     ("loginwiz", [0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff]),
     ("termwiz", [0x0e181d, 0x152429, 0x30494e, 0xb2cbcb, 0x6be4bd]),
     ("notewiz", [0x161620, 0x20202e, 0x403c56, 0xc3bdd7, 0xbba7ff]),
+    ("contextwiz", [0x111a26, 0x192839, 0x334c64, 0xb6cbdf, 0x85d8ff]),
 ];
