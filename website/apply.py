@@ -117,7 +117,7 @@ def render_page(source, name, page, projects):
         "main_id": main["id"],
         "mark_href": f"{prefix}assets/{name.lower()}.svg",
         "suite_href": SUITE,
-        "docs_href": project.get("docs", f"{PAGES}/DocWiz/{name.lower()}/"),
+        "docs_href": f"{PAGES}/DocWiz/{name.lower()}/",
         "source_href": source_url,
         "action_href": f"{'' if at_home else prefix}#{project['target']}",
         "action_label": project["action"],

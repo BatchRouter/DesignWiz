@@ -20,9 +20,9 @@
   {"name": "ExeWiz", "site": "site", "action": "Install", "target": "download"},
   {"name": "StoreWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
   {"name": "SortWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
-  {"name": "TermWiz", "site": "site", "action": "Install", "target": "download", "docs": "https://github.com/BatchRouter/TermWiz/blob/main/docs/features.md"},
+  {"name": "TermWiz", "site": "site", "action": "Install", "target": "download"},
   {"name": "BootWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
-  {"name": "NoteWiz", "site": "site", "action": "Install", "target": "install", "style": "preview", "docs": "https://github.com/BatchRouter/NoteWiz/blob/main/README.md"},
-  {"name": "ContextWiz", "site": "site", "action": "Set up", "target": "setup", "docs": "https://github.com/BatchRouter/ContextWiz#integrate"},
+  {"name": "NoteWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
+  {"name": "ContextWiz", "site": "site", "action": "Set up", "target": "setup"},
   {"name": "DesignWiz"}
 ]
