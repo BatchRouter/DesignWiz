@@ -34,6 +34,12 @@ Keep these blocks empty. The script fills them, the header first in the body and
 
 Every marker stands on its own line, and both of a pair have the same indentation. The main landmark needs an `id` and `tabindex="-1"` for the skip link. The front page needs the `id` that its highlighted header button opens.
 
+## Link the product manual
+
+The header’s **Docs** link opens the DocWiz guide at `https://batchrouter.github.io/DocWiz/<lowercase project name>/`. For example, TermWiz opens [its manual](https://batchrouter.github.io/DocWiz/termwiz/). Publish a new product’s guide before deploying its website. Link to developer references, such as the ContextWiz integration guide, in the relevant section of the product page.
+
+Build the site and follow **Docs** from its home page and a nested page. Check that the guide opens for the right product and that the installation button still leads to the product’s own setup section.
+
 ## The files
 
 | File | Contents |
