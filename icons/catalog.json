@@ -160,6 +160,342 @@
     "group": "Apps"
   },
   {
+    "id": "whatsapp",
+    "group": "Apps"
+  },
+  {
+    "id": "signal",
+    "group": "Apps"
+  },
+  {
+    "id": "messenger",
+    "group": "Apps"
+  },
+  {
+    "id": "dropbox",
+    "group": "Apps"
+  },
+  {
+    "id": "google-drive",
+    "group": "Apps"
+  },
+  {
+    "id": "notion",
+    "group": "Apps"
+  },
+  {
+    "id": "obsidian",
+    "group": "Apps"
+  },
+  {
+    "id": "evernote",
+    "group": "Apps"
+  },
+  {
+    "id": "bitwarden",
+    "group": "Apps"
+  },
+  {
+    "id": "keepass",
+    "group": "Apps"
+  },
+  {
+    "id": "onepassword",
+    "group": "Apps"
+  },
+  {
+    "id": "proton-vpn",
+    "group": "Apps"
+  },
+  {
+    "id": "photoshop",
+    "group": "Apps"
+  },
+  {
+    "id": "illustrator",
+    "group": "Apps"
+  },
+  {
+    "id": "premiere-pro",
+    "group": "Apps"
+  },
+  {
+    "id": "after-effects",
+    "group": "Apps"
+  },
+  {
+    "id": "lightroom",
+    "group": "Apps"
+  },
+  {
+    "id": "indesign",
+    "group": "Apps"
+  },
+  {
+    "id": "figma",
+    "group": "Apps"
+  },
+  {
+    "id": "canva",
+    "group": "Apps"
+  },
+  {
+    "id": "gimp",
+    "group": "Apps"
+  },
+  {
+    "id": "inkscape",
+    "group": "Apps"
+  },
+  {
+    "id": "krita",
+    "group": "Apps"
+  },
+  {
+    "id": "affinity-photo",
+    "group": "Apps"
+  },
+  {
+    "id": "davinci-resolve",
+    "group": "Apps"
+  },
+  {
+    "id": "audacity",
+    "group": "Apps"
+  },
+  {
+    "id": "handbrake",
+    "group": "Apps"
+  },
+  {
+    "id": "ffmpeg",
+    "group": "Apps"
+  },
+  {
+    "id": "capcut",
+    "group": "Apps"
+  },
+  {
+    "id": "plex",
+    "group": "Apps"
+  },
+  {
+    "id": "itunes",
+    "group": "Apps"
+  },
+  {
+    "id": "youtube",
+    "group": "Apps"
+  },
+  {
+    "id": "cursor",
+    "group": "Apps"
+  },
+  {
+    "id": "jetbrains-toolbox",
+    "group": "Apps"
+  },
+  {
+    "id": "intellij-idea",
+    "group": "Apps"
+  },
+  {
+    "id": "pycharm",
+    "group": "Apps"
+  },
+  {
+    "id": "webstorm",
+    "group": "Apps"
+  },
+  {
+    "id": "android-studio",
+    "group": "Apps"
+  },
+  {
+    "id": "postman",
+    "group": "Apps"
+  },
+  {
+    "id": "nodejs",
+    "group": "Apps"
+  },
+  {
+    "id": "duckdb",
+    "group": "Apps"
+  },
+  {
+    "id": "dbeaver",
+    "group": "Apps"
+  },
+  {
+    "id": "postgresql",
+    "group": "Apps"
+  },
+  {
+    "id": "unity",
+    "group": "Apps"
+  },
+  {
+    "id": "unreal-engine",
+    "group": "Apps"
+  },
+  {
+    "id": "godot",
+    "group": "Apps"
+  },
+  {
+    "id": "github-cli",
+    "group": "Apps"
+  },
+  {
+    "id": "inno-setup",
+    "group": "Apps"
+  },
+  {
+    "id": "rust",
+    "group": "Apps"
+  },
+  {
+    "id": "go",
+    "group": "Apps"
+  },
+  {
+    "id": "java",
+    "group": "Apps"
+  },
+  {
+    "id": "sublime-text",
+    "group": "Apps"
+  },
+  {
+    "id": "battle-net",
+    "group": "Apps"
+  },
+  {
+    "id": "ea-app",
+    "group": "Apps"
+  },
+  {
+    "id": "ubisoft-connect",
+    "group": "Apps"
+  },
+  {
+    "id": "gog-galaxy",
+    "group": "Apps"
+  },
+  {
+    "id": "minecraft",
+    "group": "Apps"
+  },
+  {
+    "id": "roblox",
+    "group": "Apps"
+  },
+  {
+    "id": "peak-game",
+    "group": "Apps"
+  },
+  {
+    "id": "gta-six",
+    "group": "Apps"
+  },
+  {
+    "id": "riot-client",
+    "group": "Apps"
+  },
+  {
+    "id": "rockstar-launcher",
+    "group": "Apps"
+  },
+  {
+    "id": "itch-io",
+    "group": "Apps"
+  },
+  {
+    "id": "geforce-now",
+    "group": "Apps"
+  },
+  {
+    "id": "powertoys",
+    "group": "Apps"
+  },
+  {
+    "id": "everything",
+    "group": "Apps"
+  },
+  {
+    "id": "sharex",
+    "group": "Apps"
+  },
+  {
+    "id": "teamviewer",
+    "group": "Apps"
+  },
+  {
+    "id": "anydesk",
+    "group": "Apps"
+  },
+  {
+    "id": "filezilla",
+    "group": "Apps"
+  },
+  {
+    "id": "putty",
+    "group": "Apps"
+  },
+  {
+    "id": "winscp",
+    "group": "Apps"
+  },
+  {
+    "id": "wireguard",
+    "group": "Apps"
+  },
+  {
+    "id": "dell-display-manager",
+    "group": "Apps"
+  },
+  {
+    "id": "hwinfo",
+    "group": "Apps"
+  },
+  {
+    "id": "malwarebytes",
+    "group": "Apps"
+  },
+  {
+    "id": "trello",
+    "group": "Apps"
+  },
+  {
+    "id": "google-meet",
+    "group": "Apps"
+  },
+  {
+    "id": "proton-mail",
+    "group": "Apps"
+  },
+  {
+    "id": "pdf-xchange",
+    "group": "Apps"
+  },
+  {
+    "id": "ollama",
+    "group": "Apps"
+  },
+  {
+    "id": "gemini",
+    "group": "Apps"
+  },
+  {
+    "id": "github-actions",
+    "group": "Apps"
+  },
+  {
+    "id": "microsoft-loop",
+    "group": "Apps"
+  },
+  {
     "id": "explorer",
     "group": "Apps"
   },
@@ -617,6 +953,10 @@
   },
   {
     "id": "mcpwiz",
+    "group": "Products"
+  },
+  {
+    "id": "notewiz",
     "group": "Products"
   },
   {

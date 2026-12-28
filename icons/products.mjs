@@ -167,6 +167,22 @@ export default {
     p('M18 23a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3Z', 'red') +
     r(18, 20, 12, 7.6, 3, 'orange') + r(21, 22.8, 6, 2.4, 1.2, 'cream'),
 
+  // A bound notebook with an index ribbon and a sharpened pencil.
+  notewiz:
+    r(3, 2, 22, 28, 4, 'ink') +
+    r(4, 5, 20, 23, 3, 'paper') +
+    r(3, 2, 22, 23, 4, '#7151CA') +
+    p('M7 2h14a4 4 0 0 1 4 4v5L9 25H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z', '#9775F5') +
+    p('M7 2h2v23H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z', '#503798') +
+    p('M11 2h5v9l-2.5-2L11 11Z', 'mint') +
+    g('translate(-3 0) rotate(45 22 18)',
+      r(18.5, 5, 7, 18, 1, 'orange') +
+      r(18.5, 5, 3.5, 18, 1, 'sun') +
+      p('M18.5 9V7a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2Z', 'coral') +
+      r(18.5, 9, 7, 2, 0, 'ice') +
+      p('M18.5 22h7L22 29Z', 'cream') +
+      p('M20.5 26h3L22 29Z', 'night')),
+
   // An optical lens brings two indexed rows and one match into focus.
   searchwiz:
     p('m21.3 18.9 8.4 7.5a2.4 2.4 0 0 1 .1 3.3 2.4 2.4 0 0 1-3.4.1L18.6 22Z', 'red') +
