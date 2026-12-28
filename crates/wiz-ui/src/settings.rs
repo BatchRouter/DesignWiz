@@ -2,15 +2,15 @@
 //!
 //! Settings are grouped into pages. A sidebar lists the pages under a search
 //! box, and the selected page fills the space beside it. Each page groups
-//! related controls under a title. Nothing has a box around it: empty space
-//! holds the groups apart. Apps keep their own pages, wording and logic.
+//! related controls in titled cards. The sidebar and cards use the same thin
+//! outline. Apps keep their own pages, wording and logic.
 
 use std::io;
 
 use egui::{
-    Align, Context, Event, Id, Key, KeyboardShortcut, Layout, ModifierNames, Modifiers, Painter,
-    Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2, WidgetInfo,
-    WidgetType, vec2,
+    Align, Context, CornerRadius, Event, Frame, Id, Key, KeyboardShortcut, Layout, Margin,
+    ModifierNames, Modifiers, Painter, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind,
+    Ui, UiBuilder, Vec2, WidgetInfo, WidgetType, vec2,
 };
 
 use crate::{
@@ -260,6 +260,15 @@ fn side(ui: &Ui, place: usize) -> f32 {
     })
 }
 
+fn sidebar_frame(ui: &Ui) -> Frame {
+    let palette = crate::palette(ui.ctx());
+    Frame::new()
+        .fill(palette.bg)
+        .stroke(Stroke::new(tokens::LINE_THIN, palette.line))
+        .corner_radius(CornerRadius::same(metrics::PANEL_CORNER))
+        .inner_margin(Margin::same(metrics::GAP as i8))
+}
+
 /// Wide enough for the longest name, also with larger text, as long as the
 /// page keeps two thirds.
 fn sidebar_width(ui: &Ui, groups: &[(&str, &[SettingsPage<'_>])], pictures: bool) -> f32 {
@@ -277,7 +286,8 @@ fn sidebar_width(ui: &Ui, groups: &[(&str, &[SettingsPage<'_>])], pictures: bool
         }
     }
     // The name of the chosen page is bolder, and a little wider.
-    let needed = (widest * 1.06 + NAME_END).ceil() + 1.0;
+    let around = sidebar_frame(ui).total_margin().sum().x + NAME_END;
+    let needed = (widest * 1.06 + around).ceil() + 1.0;
     needed.min((room / 3.0).floor()).max(usual)
 }
 
@@ -295,8 +305,8 @@ fn sidebar(
     pictures: Option<PagePicture<'_>>,
 ) {
     let palette = crate::palette(ui.ctx());
-    ui.scope(|ui| {
-        ui.set_min_size(vec2(ui.available_width(), ui.available_height()));
+    sidebar_frame(ui).show(ui, |ui| {
+        ui.set_min_size(ui.available_size());
         let id = ui.make_persistent_id("wiz_settings_search");
         let field = SearchField::new(&mut state.query, "Search settings");
         let search = ui.add(field.id(id).shortcut());
@@ -494,8 +504,7 @@ fn nav_item(
     response.on_hover_text(title)
 }
 
-/// A group of related settings with a title and an optional description. The
-/// room below holds it apart from the next one.
+/// A full-width card for related settings, with a title and an optional description.
 pub fn settings_card<R>(
     ui: &mut Ui,
     title: &str,
@@ -503,8 +512,12 @@ pub fn settings_card<R>(
     contents: impl FnOnce(&mut Ui) -> R,
 ) -> R {
     let palette = crate::palette(ui.ctx());
-    let inner = ui
-        .scope(|ui| {
+    let inner = Frame::new()
+        .fill(palette.surface)
+        .stroke(Stroke::new(tokens::LINE_THIN, palette.line))
+        .corner_radius(CornerRadius::same(metrics::PANEL_CORNER))
+        .inner_margin(Margin::same(metrics::SPACE[2] as i8))
+        .show(ui, |ui| {
             ui.set_width(ui.available_width());
             // Stands above the names of the options, which are bold themselves.
             let font = fonts::font(ui.ctx(), tokens::TITLE, fonts::BRAND);
@@ -516,7 +529,7 @@ pub fn settings_card<R>(
             contents(ui)
         })
         .inner;
-    ui.add_space(metrics::SPACE[4]);
+    ui.add_space(metrics::GAP);
     inner
 }
 
@@ -1349,17 +1362,45 @@ mod tests {
     }
 
     #[test]
-    fn a_settings_view_draws_without_a_window() {
-        let context = egui::Context::default();
-        let mut state = SettingsState::default();
-        let mut drawn = None;
-        let _ = context.run_ui(egui::RawInput::default(), |ui| {
-            drawn = settings_view(ui, &mut state, &PAGES, |ui, id| {
-                settings_card(ui, "Card", Some("Description"), |ui| ui.label(id));
-                id.to_owned()
-            });
-        });
-        assert_eq!(drawn.as_deref(), Some("sources"));
+    fn sidebar_and_card_frame_their_contents_at_narrow_and_regular_widths() {
+        use crate::control::testing::{context, frame_at};
+
+        for (width, pictures) in [(360.0, false), (600.0, true)] {
+            let context = context();
+            let palette = crate::palette(&context);
+            let mut state = SettingsState::default();
+            let mut draw = |ui: &mut Ui| {
+                ui.set_width(width);
+                let groups = [("", PAGES.as_slice())];
+                let mut view = SettingsView::new(&groups);
+                if pictures {
+                    view = view.pictures(&|_, _, _| {});
+                }
+                view.show(ui, &mut state, |ui, id| {
+                    settings_card(ui, "Card", Some("Description"), |ui| ui.label(id).rect)
+                })
+            };
+            let (control, output) = frame_at(&context, None, vec![], &mut draw);
+            let mut panels = output
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    Shape::Rect(panel)
+                        if panel.corner_radius == CornerRadius::same(metrics::PANEL_CORNER)
+                            && panel.stroke == Stroke::new(tokens::LINE_THIN, palette.line) =>
+                    {
+                        Some(panel)
+                    }
+                    _ => None,
+                });
+            let sidebar = panels.next().expect("sidebar");
+            let card = panels.next().expect("settings card");
+            assert_eq!(sidebar.fill, palette.bg);
+            assert_eq!(card.fill, palette.surface);
+            assert!(sidebar.rect.right() < card.rect.left());
+            assert!(card.rect.right() <= width + 1.0, "{:?}", card.rect);
+            assert!(card.rect.contains_rect(control.expect("selected page")));
+        }
     }
 
     /// The settings window with the middle of the named button, if there is one.
