@@ -33,6 +33,18 @@ export default {
     p('M9.5 25.5h13v3.7a1.3 1.3 0 0 1-1.3 1.3H10.8a1.3 1.3 0 0 1-1.3-1.3Z', 'steel') + p('M9.5 25.5h13v1.5h-13Z', 'ink') +
     r(12, 27.6, 2.6, 1.7, .5, 'night') + r(17.4, 27.6, 2.6, 1.7, .5, 'night'),
 
+  // A pointer over the selected row of a pop-up menu.
+  contextwiz:
+    r(2, 3, 25, 24, 4, 'blue') +
+    r(2, 2, 25, 23, 4, 'sky') +
+    r(4, 4, 21, 19, 2.5, 'night') +
+    c(8, 8, 1.5, 'mint') + r(12, 7, 9, 2, 1, 'ice') +
+    r(5, 10.6, 19, 6, 1.6, 'amber') +
+    c(8, 13.6, 1.5, 'ink') + r(12, 12.6, 8, 2, 1, 'night') +
+    c(8, 19.3, 1.5, 'coral') + r(12, 18.3, 7, 2, 1, 'ice') +
+    s('m17 14 13 6-5.8 2.2 4.1 6-3.4 2.1-4-6.1-3.4 4.7Z', 'ink', 2.5) +
+    p('m17 14 13 6-5.8 2.2 4.1 6-3.4 2.1-4-6.1-3.4 4.7Z', 'paper'),
+
   // A verified transfer between two offset, folded sheets.
   copywiz:
     p('M6 3h10l6 6v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z', 'blue') +

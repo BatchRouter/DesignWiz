@@ -1,4 +1,4 @@
-/*! DesignWiz 0.8.0 | Apache-2.0 */
+/*! DesignWiz 0.9.0 | Apache-2.0 */
 /* tokens: made from tokens.json by tokens.mjs */
 .wiz-chrome,
 .wiz-chrome[data-wiz-product="corewiz"] {
@@ -274,6 +274,17 @@
   --wiz-chrome-surface: #2b2a3c;
   --wiz-chrome-hover: #3c3953;
   --wiz-chrome-active: #4b4667;
+}
+
+.wiz-chrome[data-wiz-product="contextwiz"] {
+  --wiz-chrome-bg: #111a26;
+  --wiz-chrome-raised: #192839;
+  --wiz-chrome-line: #334c64;
+  --wiz-chrome-muted: #b6cbdf;
+  --wiz-chrome-accent: #85d8ff;
+  --wiz-chrome-surface: #223548;
+  --wiz-chrome-hover: #2e495e;
+  --wiz-chrome-active: #385970;
 }
 
 .wiz-chrome {

@@ -223,6 +223,7 @@ aliases!(app_id, APP_IDS;
     "keywiz" => ["com.batchrouter.keywiz"],
     "loginwiz" => ["com.batchrouter.loginwiz"],
     "mcpwiz" => ["com.batchrouter.mcpwiz"],
+    "contextwiz" => ["com.batchrouter.contextwiz"],
     "notewiz" => ["com.batchrouter.notewiz"],
     "shellwiz" => ["com.batchrouter.shellwiz"],
     "sortwiz" => ["com.batchrouter.sortwiz"],
@@ -367,6 +368,7 @@ aliases!(executable, EXECUTABLES;
     "loginwiz" => ["loginwiz", "wiz-lock"],
     "termwiz" => ["termwiz"],
     "notewiz" => ["notewiz"],
+    "contextwiz" => ["contextwiz"],
     "spacewiz" => ["spacewiz", "spacewiz-scan", "swz"],
     "startwiz" => ["startwiz"],
     "storewiz" => ["storewiz"],
@@ -996,6 +998,7 @@ mod tests {
     #[test]
     fn shortcut_targets_and_package_ids_are_exact() {
         for (name, slug) in [
+            (r"shell:AppsFolder\com.batchrouter.ContextWiz", "contextwiz"),
             (r"shell:AppsFolder\com.batchrouter.notewiz", "notewiz"),
             (r"C:\Program Files\NoteWiz\NoteWiz.exe", "notewiz"),
             ("com.batchrouter.shellwiz", "shellwiz"),
@@ -1063,6 +1066,7 @@ mod tests {
             ("LoginWiz.exe", "loginwiz"),
             ("TermWiz.exe", "termwiz"),
             ("NoteWiz.exe", "notewiz"),
+            ("ContextWiz.exe", "contextwiz"),
             ("twz.exe", "taskwiz"),
             ("SearchWiz.lnk", "searchwiz"),
             ("Wiz Tools.lnk", "wiz-tools"),
