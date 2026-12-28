@@ -22,6 +22,6 @@
   {"name": "SortWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
   {"name": "TermWiz", "site": "site", "action": "Install", "target": "download", "docs": "https://github.com/BatchRouter/TermWiz/blob/main/docs/features.md"},
   {"name": "BootWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
-  {"name": "NoteWiz", "site": "site", "action": "Install", "target": "install", "style": "preview", "docs": "https://github.com/BatchRouter/NoteWiz/blob/main/README.md", "live": false},
+  {"name": "NoteWiz", "site": "site", "action": "Install", "target": "install", "style": "preview", "docs": "https://github.com/BatchRouter/NoteWiz/blob/main/README.md"},
   {"name": "DesignWiz"}
 ]
