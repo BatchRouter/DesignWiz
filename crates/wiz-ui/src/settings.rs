@@ -2,8 +2,8 @@
 //!
 //! Settings are grouped into pages. A sidebar lists the pages under a search
 //! box, and the selected page fills the space beside it. Each page groups
-//! related controls in titled cards. The sidebar and cards use the same thin
-//! outline. Apps keep their own pages, wording and logic.
+//! related controls in titled cards. The sidebar and cards follow the shared
+//! settings border choice. Apps keep their own pages, wording and logic.
 
 use std::io;
 
@@ -260,13 +260,24 @@ fn side(ui: &Ui, place: usize) -> f32 {
     })
 }
 
-fn sidebar_frame(ui: &Ui) -> Frame {
+// Keep the stroke width even when the frame is invisible so that the
+// controls stay in place when the person switches styles.
+fn settings_frame(ui: &Ui, fill: egui::Color32, inset: f32) -> Frame {
     let palette = crate::palette(ui.ctx());
-    Frame::new()
-        .fill(palette.bg)
+    let frame = Frame::new()
+        .fill(fill)
         .stroke(Stroke::new(tokens::LINE_THIN, palette.line))
         .corner_radius(CornerRadius::same(metrics::PANEL_CORNER))
-        .inner_margin(Margin::same(metrics::GAP as i8))
+        .inner_margin(Margin::same(inset as i8));
+    if crate::theme::settings_borders(ui.ctx()) {
+        frame
+    } else {
+        frame.multiply_with_opacity(0.0)
+    }
+}
+
+fn sidebar_frame(ui: &Ui) -> Frame {
+    settings_frame(ui, crate::palette(ui.ctx()).bg, metrics::GAP)
 }
 
 /// Wide enough for the longest name, also with larger text, as long as the
@@ -512,11 +523,7 @@ pub fn settings_card<R>(
     contents: impl FnOnce(&mut Ui) -> R,
 ) -> R {
     let palette = crate::palette(ui.ctx());
-    let inner = Frame::new()
-        .fill(palette.surface)
-        .stroke(Stroke::new(tokens::LINE_THIN, palette.line))
-        .corner_radius(CornerRadius::same(metrics::PANEL_CORNER))
-        .inner_margin(Margin::same(metrics::SPACE[2] as i8))
+    let inner = settings_frame(ui, palette.surface, metrics::SPACE[2])
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             // Stands above the names of the options, which are bold themselves.
@@ -1400,6 +1407,20 @@ mod tests {
             assert!(sidebar.rect.right() < card.rect.left());
             assert!(card.rect.right() <= width + 1.0, "{:?}", card.rect);
             assert!(card.rect.contains_rect(control.expect("selected page")));
+
+            crate::theme::apply_settings_borders(&context, false);
+            let (flat_control, flat) = frame_at(&context, None, vec![], &mut draw);
+            assert_eq!(flat_control, control);
+            for panel in [sidebar, card] {
+                assert!(!flat.shapes.iter().any(|part| {
+                    matches!(&part.shape, Shape::Rect(shape)
+                        if shape.rect == panel.rect
+                        && (shape.fill != egui::Color32::TRANSPARENT || !shape.stroke.is_empty()))
+                }));
+            }
+            crate::theme::apply_settings_borders(&context, true);
+            let (restored, _) = frame_at(&context, None, vec![], &mut draw);
+            assert_eq!(restored, control);
         }
     }
 
