@@ -1,8 +1,20 @@
 import { r, c, p, s, g, poly } from './draw.mjs';
 import Brands from './brands.mjs';
+import Communication from './communication.mjs';
+import Creative from './creative.mjs';
+import Development from './development.mjs';
+import Gaming from './gaming.mjs';
+import Utilities from './utilities.mjs';
+import Workspace from './workspace.mjs';
 
 export default {
   ...Brands,
+  ...Communication,
+  ...Creative,
+  ...Development,
+  ...Gaming,
+  ...Utilities,
+  ...Workspace,
   explorer:
     p('M2 9a3 3 0 0 1 3-3h6l4 4h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z', 'orange') +
     p('M2 10h10l4 4h14l-2 11a4 4 0 0 1-4 3H5a3 3 0 0 1-3-3Z', 'amber') +

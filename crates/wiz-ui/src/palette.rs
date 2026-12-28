@@ -32,11 +32,12 @@ pub enum Product {
     SortWiz,
     LoginWiz,
     TermWiz,
+    NoteWiz,
     ContextWiz,
 }
 
 impl Product {
-    pub const ALL: [Self; 25] = [
+    pub const ALL: [Self; 26] = [
         Self::CoreWiz,
         Self::ShellWiz,
         Self::StartWiz,
@@ -61,6 +62,7 @@ impl Product {
         Self::SortWiz,
         Self::LoginWiz,
         Self::TermWiz,
+        Self::NoteWiz,
         Self::ContextWiz,
     ];
 
@@ -91,6 +93,7 @@ impl Product {
             Self::SortWiz => "SortWiz",
             Self::LoginWiz => "LoginWiz",
             Self::TermWiz => "TermWiz",
+            Self::NoteWiz => "NoteWiz",
             Self::ContextWiz => "ContextWiz",
         }
     }
@@ -122,6 +125,7 @@ impl Product {
             Self::SortWiz => "sortwiz",
             Self::LoginWiz => "loginwiz",
             Self::TermWiz => "termwiz",
+            Self::NoteWiz => "notewiz",
             Self::ContextWiz => "contextwiz",
         }
     }

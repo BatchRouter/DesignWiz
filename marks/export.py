@@ -17,6 +17,8 @@ NATIVE_ASSETS = {
     "searchwiz": (1024, ICO_STANDARD),
     "zipwiz": (256, ICO_STANDARD),
     "termwiz": (256, ICO_STANDARD),
+    "contextwiz": (256, ICO_STANDARD),
+    "notewiz": (256, ICO_STANDARD),
 }
 
 def validate_png(path, size):
