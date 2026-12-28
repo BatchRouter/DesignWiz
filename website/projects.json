@@ -21,6 +21,6 @@
   {"name": "StoreWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
   {"name": "SortWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
   {"name": "TermWiz", "site": "site", "action": "Install", "target": "download", "docs": "https://github.com/BatchRouter/TermWiz/blob/main/docs/features.md"},
-  {"name": "BootWiz", "live": false, "site": "site", "action": "Install", "target": "install", "style": "preview"},
+  {"name": "BootWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
   {"name": "DesignWiz"}
 ]

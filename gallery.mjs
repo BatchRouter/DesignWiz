@@ -56,6 +56,9 @@ test("hosted gallery only emits a consented, canonical page view", () => {
 const palettes = Object.keys(JSON.parse(read('tokens.json')).palettes);
 const suite = 'https://batchrouter.github.io/';
 const source = 'https://github.com/BatchRouter/DesignWiz';
+const { version } = JSON.parse(read('package.json'));
+const downloads = `${source}/releases/download/v${version}`;
+const galleryZip = `DesignWiz-gallery-${version}.zip`;
 const projects = JSON.parse(read('website/projects.json'));
 const names = projects.map(({ name }) => name.toLowerCase());
 // LoginWiz has a palette but no page of its own yet.
@@ -95,18 +98,30 @@ const page = html
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="${home}">
   <link rel="stylesheet" href="wiz-shell.css">
-  <style>body { font: 1rem/1.5 var(--wiz-font); background: #111821; }</style>
+  <style>
+    body { font: 1rem/1.5 var(--wiz-font); background: #111821; }
+    .gallery-downloads { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; }
+  </style>
   <link rel="stylesheet" href="wiz-analytics.css">
   <script defer src="wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>
 </head>`)
   .replace(/<a class="skip-link"[\s\S]*?<\/header>/, template('header') +
     '<div class="wiz-chrome" data-palette-preview data-wiz-product="corewiz">')
   .replace('<main id="patterns">', '<main id="patterns" tabindex="-1">')
+  .replace(/(<section class="intro">[\s\S]*?<\/p>)/, `$1
+          <nav class="gallery-downloads" aria-label="DesignWiz downloads">
+            <a href="${source}/releases/tag/v${version}">DesignWiz v${version}</a>
+            <a href="${downloads}/${galleryZip}">Download offline gallery (ZIP)</a>
+            <a href="${downloads}/SHA256SUMS">SHA-256 checksums</a>
+          </nav>`)
   .replace(/      <footer>.*?<\/footer>\r?\n/, '')
   .replace('</body>', '</div>\n' + template('footer') + '\n</body>');
 assert.equal(page.match(/data-measurement-id=/g)?.length, 1);
 assert.ok(!page.includes('data-wiz-nav-icon'));
 assert.ok(page.includes(`<title>${title}</title>`));
+assert.ok(page.includes(`href="${source}/releases/tag/v${version}"`));
+assert.ok(page.includes(`href="${downloads}/${galleryZip}"`));
+assert.ok(page.includes(`href="${downloads}/SHA256SUMS"`));
 assert.ok(page.includes('wiz-chrome wiz-header') && page.includes('wiz-chrome wiz-footer'));
 assert.ok(page.includes('Made by') && page.includes('/DocWiz/designwiz/') && page.includes('/DocWiz/privacy/'));
 
