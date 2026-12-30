@@ -34,6 +34,20 @@ Keep these blocks empty. The script fills them, the header first in the body and
 
 Every marker stands on its own line, and both of a pair have the same indentation. The main landmark needs an `id` and `tabindex="-1"` for the skip link. The front page needs the `id` that its highlighted header button opens.
 
+## Search results and link previews
+
+Give the homepage a descriptive `<title>`, a concise `<meta name="description">` and its exact canonical URL, such as `https://batchrouter.github.io/TermWiz/`. Keep these outside the generated blocks. Describe what a visitor can do and any preview or platform limits.
+
+The builder fills missing Open Graph and Twitter card fields in the assets block. Supply an absolute `og:image` URL and `og:image:alt` for a representative screenshot. When the same image appears on the page, the builder can reuse its nonempty alt text. It never uses that description for a different Twitter image. Without an image the default card is text only. If the app stages a screenshot in its own build step, check that the final URL resolves after that step.
+
+The default JSON-LD describes the web page and publisher. Product-specific structured data, robots directives and existing card fields take precedence. Review the final HTML after running the project's website check. Confirm a single canonical address, the intended card and image description, and valid JSON-LD. Nested pages, error pages and homes marked `noindex` keep their own metadata. The hosted DesignWiz gallery gets its metadata from `gallery.mjs`.
+
+## Register a product site
+
+Use the product name for its mark and palette by default. MailWiz uses the ShellWiz palette and its own public SVG while its desktop artwork lives in the app repository. Its `palette` entry selects the shared header and error-page colours. Its `app_mark` path resolves inside the app checkout and is copied to `assets/mailwiz.svg` in the output.
+
+Keep `"live": false` until the new product page and manual are public. This hides the link from the suite footer while allowing preview builds. Remove the flag after verifying both destinations, then update the BuildWiz Pages pin and the consumers.
+
 ## Link the product manual
 
 The header’s **Docs** link opens the DocWiz guide at `https://batchrouter.github.io/DocWiz/<lowercase project name>/`. For example, TermWiz opens [its manual](https://batchrouter.github.io/DocWiz/termwiz/). Publish a new product’s guide before deploying its website. Link to developer references, such as the ContextWiz integration guide, in the relevant section of the product page.
@@ -64,4 +78,8 @@ A change here reaches a website when BuildWiz names the new commit and the app n
 ```sh
 python3 -B -m unittest discover -s website -p 'test_*.py'
 node --test website/analytics/wiz-analytics.test.mjs
+npm test
+node gallery.mjs
 ```
+
+Run the CSS checks with a normal Git checkout on Windows or Linux. Both CRLF and LF should pass the same slider size checks.

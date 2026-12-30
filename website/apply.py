@@ -17,6 +17,7 @@ import shutil
 from string import Template
 import subprocess
 import sys
+from urllib.parse import urljoin
 
 
 WEBSITE = Path(__file__).resolve().parent
@@ -67,7 +68,85 @@ def fill_block(source, name, content):
     return source[:match.start()] + block + source[match.end():]
 
 
-def asset_links(source, prefix, newline):
+class HomeMetadata(HTMLParser):
+    """Read the author's head and image descriptions, ignoring generated assets."""
+    def __init__(self, source):
+        super().__init__()
+        self.meta = {}
+        self.images = {}
+        self.title = self.canonical = ""
+        self.in_head = self.in_title = self.structured = False
+        self.feed(source)
+        self.close()
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == "img" and attrs.get("src") and attrs.get("alt"):
+            self.images[attrs["src"]] = attrs["alt"]
+        if tag == "head":
+            self.in_head = True
+        if tag == "script" and (attrs.get("type") or "").lower() == "application/ld+json":
+            self.structured = True
+        if not self.in_head:
+            return
+        if tag == "title":
+            self.in_title = True
+        if tag == "link" and (attrs.get("rel") or "").lower() == "canonical":
+            self.canonical = attrs.get("href")
+        if tag == "meta":
+            key = attrs.get("property") or attrs.get("name") or ""
+            self.meta.setdefault(key.lower(), attrs.get("content") or "")
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self.in_head = False
+        if tag == "title":
+            self.in_title = False
+
+    def defaults(self, name):
+        home = f"{PAGES}/{name}/"
+        meta = self.meta
+        description = meta.get("description", "").strip()
+        if (self.canonical != home or not self.title.strip() or not description
+                or re.search(r"(?:^|[,\s])(noindex|none)(?:$|[,\s])", meta.get("robots", ""), re.I)):
+            return
+        image = meta.get("og:image", "")
+        alt = meta.get("og:image:alt") or next(
+            (text for src, text in self.images.items() if urljoin(home, src) == image), "")
+        twitter_image = meta.get("twitter:image", image)
+        fields = {
+            "robots": "max-image-preview:large",
+            "og:type": "website",
+            "og:site_name": name,
+            "og:title": self.title.strip(),
+            "og:description": description,
+            "og:url": home,
+            "og:image:alt": alt,
+            "twitter:card": "summary_large_image" if twitter_image else "summary",
+            "twitter:title": meta.get("og:title", self.title.strip()),
+            "twitter:description": meta.get("og:description", description),
+            "twitter:image": image,
+            "twitter:image:alt": alt if twitter_image == image else "",
+        }
+        for key, value in fields.items():
+            if key not in meta and value:
+                attr = "property" if key.startswith("og:") else "name"
+                yield f'<meta {attr}="{key}" content="{escape(value)}">'
+        if not self.structured:
+            data = {"@context": "https://schema.org", "@type": "WebPage", "url": home,
+                    "name": self.title.strip(), "description": description,
+                    "publisher": {"@type": "Organization", "name": "BatchRouter", "url": "https://batchrouter.com"}}
+            if image:
+                data["image"] = image
+            encoded = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
+            yield f'<script type="application/ld+json">{encoded}</script>'
+
+
+def asset_links(source, prefix, newline, home_name=None):
     start, end = markers("assets")
     if start not in source and end not in source:
         head_end = re.search(r"^([ \t]*)</head>", source, flags=re.MULTILINE | re.IGNORECASE)
@@ -76,7 +155,12 @@ def asset_links(source, prefix, newline):
         indent = head_end[1] + "  "
         empty_block = f"{indent}{start}{newline}{indent}{end}{newline}"
         source = source[:head_end.start()] + empty_block + source[head_end.start():]
+    defaults = ()
+    if home_name:
+        authored = fill_block(source, "assets", "")
+        defaults = HomeMetadata(authored).defaults(home_name)
     return fill_block(source, "assets", "\n".join((
+        *defaults,
         f'<link rel="stylesheet" href="{prefix}assets/wiz-shell.css">',
         f'<link rel="stylesheet" href="{prefix}assets/wiz-analytics.css">',
         f'<script defer src="{prefix}assets/wiz-copy.js"></script>',
@@ -111,7 +195,7 @@ def render_page(source, name, page, projects):
     prefix = f"/{name}/" if page == MISSING else "../" * (len(page.parts) - 1) or "./"
     source_url = f"{GITHUB}/{name}"
     values = {
-        "product_key": name.lower(),
+        "product_key": project.get("palette", name.lower()),
         "product_name": name,
         "home_href": prefix,
         "main_id": main["id"],
@@ -133,10 +217,10 @@ def render_page(source, name, page, projects):
     for block in ("header", "footer"):
         template = Template((WEBSITE / f"{block}.html").read_text(encoding="utf-8"))
         source = fill_block(source, block, template.substitute(values))
-    return asset_links(source, prefix, newline)
+    return asset_links(source, prefix, newline, name if at_home else None)
 
 
-def shared_assets(name, project):
+def shared_assets(name, project, app=None):
     """The files every page gets in assets/, as {file name: bytes}."""
     sources = {
         "wiz-shell.css": WEBSITE / "styles" / "wiz-shell.css",
@@ -145,7 +229,8 @@ def shared_assets(name, project):
         "wiz-analytics.js": WEBSITE / "analytics" / "wiz-analytics.js",
         "wiz-inter.woff2": WEBSITE / "fonts" / "wiz-inter.woff2",
         "Inter-LICENSE.txt": DESIGN / "fonts" / "Inter-LICENSE.txt",
-        f"{name.lower()}.svg": DESIGN / "marks" / f"{name.lower()}.svg",
+        f"{name.lower()}.svg": (inside(app, project["app_mark"]) if "app_mark" in project
+                                else DESIGN / "marks" / f"{name.lower()}.svg"),
     }
     if style := project.get("style"):
         sources["product.css"] = WEBSITE / "styles" / f"{style}.css"
@@ -192,7 +277,7 @@ def apply(app, out, name, files=(), ignore_file=True):
             raise ValueError(f"a website cannot hold a link: {path}")
     extra = [inside(app, file) for file in files]
 
-    assets = shared_assets(name, project)
+    assets = shared_assets(name, project, app)
     prepare(out, site)
     shutil.copytree(site, out, dirs_exist_ok=True)
     if ignore_file:  # First after copying, so a later run knows the folder even when this one fails.

@@ -23,6 +23,7 @@
   {"name": "TermWiz", "site": "site", "action": "Install", "target": "download"},
   {"name": "BootWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
   {"name": "NoteWiz", "site": "site", "action": "Install", "target": "install", "style": "preview"},
+  {"name": "MailWiz", "site": "site", "action": "Download", "target": "install", "style": "preview", "palette": "shellwiz", "app_mark": "assets/mailwiz.svg", "live": false},
   {"name": "ContextWiz", "site": "site", "action": "Set up", "target": "setup"},
   {"name": "DesignWiz"}
 ]

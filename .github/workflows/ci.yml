@@ -31,6 +31,7 @@ jobs:
           node icons/generate.mjs --check
           node tokens.mjs --check
           node test.mjs
+          python3 -B -m unittest discover -s website -p 'test_*.py'
           node gallery.mjs
       - name: Verify the offline gallery and npm package
         run: |
