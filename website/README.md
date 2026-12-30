@@ -46,7 +46,9 @@ The default JSON-LD describes the web page and publisher. Product-specific struc
 
 Use the product name for its mark and palette by default. MailWiz uses the ShellWiz palette and its own public SVG while its desktop artwork lives in the app repository. Its `palette` entry selects the shared header and error-page colours. Its `app_mark` path resolves inside the app checkout and is copied to `assets/mailwiz.svg` in the output.
 
-Keep `"live": false` until the new product page and manual are public. This hides the link from the suite footer while allowing preview builds. Remove the flag after verifying both destinations, then update the BuildWiz Pages pin and the consumers.
+Keep `"live": false` until the new product page and manual are public. This hides the link from the suite footer while allowing preview builds. Remove the flag after verifying both destinations, as for [MailWiz](https://batchrouter.github.io/MailWiz/) and its [manual](https://batchrouter.github.io/DocWiz/mailwiz/).
+
+The hosted gallery picks up the footer when published from DesignWiz. Product sites keep their pinned footer until their next shared website update. Include the new DesignWiz revision in the next planned BuildWiz Pages update and advance consumer pins with their regular site changes.
 
 ## Link the product manual
 
