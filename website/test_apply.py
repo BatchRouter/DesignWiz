@@ -247,7 +247,10 @@ class ApplyTest(unittest.TestCase):
         self.assertIn('href="#install">Download</a>', self.page())
         self.assertIn('href="https://batchrouter.github.io/DocWiz/mailwiz/"', self.page())
         self.assertIn('src="./assets/mailwiz.svg"', self.page())
-        self.assertNotIn('href="https://batchrouter.github.io/MailWiz/"', self.page())
+        link = '<a href="https://batchrouter.github.io/MailWiz/"'
+        self.assertEqual(self.page().count(link + ' aria-current="page">MailWiz</a>'), 1)
+        self.build(name="HashWiz")
+        self.assertEqual(self.page().count(link + '>MailWiz</a>'), 1)
 
     def test_footer_leaves_out_a_project_without_a_published_website(self):
         links = apply.product_links({"HashWiz": {}, "NewWiz": {"live": False}}, "HashWiz")
