@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "wiz-icons"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "resvg",
 ]
