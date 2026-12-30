@@ -1,4 +1,6 @@
+import json
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -24,6 +26,11 @@ PAGE = """<!doctype html>
 </body>
 </html>
 """
+
+
+HOME = PAGE.replace("<title>Product</title>", """<title>HashWiz &amp; files</title>
+  <meta name="description" content="Compare &quot;files&quot; &amp; folders.">
+  <link rel="canonical" href="https://batchrouter.github.io/HashWiz/">""")
 
 
 class ApplyTest(unittest.TestCase):
@@ -74,6 +81,60 @@ class ApplyTest(unittest.TestCase):
         self.write("docs/index.html", PAGE.replace("  <!-- wiz:assets -->\n  <!-- /wiz:assets -->\n", ""))
         self.build()
         self.assertIn("<!-- /wiz:assets -->\n</head>", self.page())
+
+    def test_share_metadata_uses_existing_card_and_accessible_description(self):
+        source = HOME.replace("</head>", """  <meta property="og:title" content="Custom title">
+  <meta property="og:image" content="https://batchrouter.github.io/HashWiz/assets/view.png">
+</head>""").replace("</main>", '<img src="./assets/view.png" alt="Two files &amp; hashes"></main>')
+        self.write("docs/index.html", source)
+        self.build()
+        page = self.page()
+        self.assertEqual(page.count('property="og:title"'), 1)
+        self.assertIn('name="twitter:title" content="Custom title"', page)
+        self.assertIn('name="twitter:card" content="summary_large_image"', page)
+        self.assertIn('name="twitter:image" content="https://batchrouter.github.io/HashWiz/assets/view.png"', page)
+        for field in ("twitter:image:alt", "og:image:alt"):
+            self.assertIn(f'"{field}" content="Two files &amp; hashes"', page)
+        self.assertIn('property="og:description" content="Compare &quot;files&quot; &amp; folders."', page)
+        self.write("docs/index.html", page)
+        self.build()
+        self.assertEqual(page, self.page())
+
+    def test_structured_data_is_text_and_does_not_invent_an_image_or_product_details(self):
+        self.write("docs/index.html", HOME.replace("folders.", "&lt;/script&gt;&lt;script&gt;"))
+        self.build()
+        page = self.page()
+        data = json.loads(re.search(r'<script type="application/ld\+json">(.+?)</script>', page)[1])
+        self.assertEqual(data["name"], "HashWiz & files")
+        self.assertEqual(data["description"], 'Compare "files" & </script><script>')
+        self.assertEqual(data["@type"], "WebPage")
+        self.assertNotIn("image", data)
+        self.assertNotIn('property="og:image', page)
+        self.assertIn('name="twitter:card" content="summary"', page)
+
+    def test_authored_metadata_and_different_image_descriptions_are_preserved(self):
+        custom = """<meta name="robots" content="max-image-preview:none, follow">
+  <meta property="og:image" content="https://batchrouter.github.io/HashWiz/first.png">
+  <meta property="og:image:alt" content="First picture">
+  <meta name="twitter:image" content="https://batchrouter.github.io/HashWiz/other.png">
+  <script type="application/ld+json">{"@type":"SoftwareApplication"}</script>"""
+        self.write("docs/index.html", HOME.replace("</head>", custom + "\n</head>"))
+        self.build()
+        page = self.page()
+        self.assertIn(custom, page)
+        self.assertEqual(page.count("application/ld+json"), 1)
+        self.assertEqual(page.count('name="robots"'), 1)
+        self.assertIn('property="og:site_name" content="HashWiz"', page)
+        self.assertNotIn("twitter:image:alt", page)
+
+    def test_no_defaults_for_excluded_or_non_home_pages(self):
+        for content in ('<meta name="robots" content="noindex,follow">', '<meta name="robots" content="NONE">'):
+            self.write("docs/index.html", HOME.replace("</head>", content + "\n</head>"))
+            self.write("docs/other.html", HOME)
+            self.build()
+            for path in ("index.html", "other.html", "404.html"):
+                self.assertNotIn("application/ld+json", self.page(path))
+                self.assertNotIn("twitter:", self.page(path))
 
     def test_nested_page_points_back_and_keeps_its_line_endings(self):
         self.write("docs/guide/page.html", PAGE.replace("\n", "\r\n"))
@@ -170,8 +231,23 @@ class ApplyTest(unittest.TestCase):
         for name, project in projects.items():
             if "site" in project:
                 self.assertTrue({"action", "target"} <= set(project), name)
-                for data in apply.shared_assets(name, project).values():
+                if "app_mark" in project:
+                    self.write(project["app_mark"], "<svg/>")
+                for data in apply.shared_assets(name, project, self.app).values():
                     self.assertTrue(data, name)
+
+    def test_mailwiz_uses_its_own_mark_and_the_shell_palette(self):
+        self.write("site/index.html", PAGE)
+        with self.assertRaisesRegex(ValueError, "mailwiz.svg"):
+            self.build(name="MailWiz")
+        self.write("assets/mailwiz.svg", "<svg/>")
+        self.build(name="MailWiz")
+        self.assertEqual((self.out / "assets/mailwiz.svg").read_bytes(), b"<svg/>")
+        self.assertIn('data-wiz-product="shellwiz"', self.page())
+        self.assertIn('href="#install">Download</a>', self.page())
+        self.assertIn('href="https://batchrouter.github.io/DocWiz/mailwiz/"', self.page())
+        self.assertIn('src="./assets/mailwiz.svg"', self.page())
+        self.assertNotIn('href="https://batchrouter.github.io/MailWiz/"', self.page())
 
     def test_footer_leaves_out_a_project_without_a_published_website(self):
         links = apply.product_links({"HashWiz": {}, "NewWiz": {"live": False}}, "HashWiz")

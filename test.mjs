@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { palette } from './tokens.mjs';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/^\uFEFF/, '');
-const css = read('designwiz.css');
+const css = read('designwiz.css').replaceAll('\r\n', '\n');
 const demoCss = read('demo.css');
 const html = read('index.html');
 const pkg = JSON.parse(read('package.json'));

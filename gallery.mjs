@@ -60,7 +60,9 @@ const { version } = JSON.parse(read('package.json'));
 const downloads = `${source}/releases/download/v${version}`;
 const galleryZip = `DesignWiz-gallery-${version}.zip`;
 const projects = JSON.parse(read('website/projects.json'));
-const names = projects.map(({ name }) => name.toLowerCase());
+// MailWiz uses ShellWiz colours and supplies its own mark.
+const names = projects.filter(project => !project.palette).map(({ name }) => name.toLowerCase());
+for (const { palette } of projects) if (palette) assert.ok(palettes.includes(palette));
 // LoginWiz has a palette but no page of its own yet.
 assert.deepEqual([...names, 'loginwiz'].sort(), [...palettes, 'designwiz'].sort());
 const links = projects.filter(({ live = true }) => live).map(({ name }) =>
@@ -81,11 +83,17 @@ function template(name) {
 const title = 'DesignWiz | Icons, colours and controls for Wiz apps';
 const description = `Download Wiz product marks and browse Wiz Sunset icons for Windows. Explore ${palettes.length} desktop palettes and try searchable settings.`;
 const card = home + 'social-card.png';
+const cardAlt = 'DesignWiz with the icons of the Wiz apps.';
+const structured = {
+  '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: home, image: card,
+  publisher: { '@type': 'Organization', name: 'BatchRouter', url: 'https://batchrouter.com' },
+};
 const page = html
   .replace('<title>DesignWiz Pattern Library</title>', `<title>${title}</title>`)
   .replace('<html lang="en" class="wiz-chrome" data-wiz-product="corewiz">', '<html lang="en">')
   .replace('</head>', `  <meta name="description" content="${description}">
   <meta name="theme-color" content="#111821">
+  <meta name="robots" content="max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DesignWiz">
   <meta property="og:title" content="${title}">
@@ -94,8 +102,13 @@ const page = html
   <meta property="og:image" content="${card}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="DesignWiz with the icons of the Wiz apps.">
+  <meta property="og:image:alt" content="${cardAlt}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${card}">
+  <meta name="twitter:image:alt" content="${cardAlt}">
+  <script type="application/ld+json">${JSON.stringify(structured)}</script>
   <link rel="canonical" href="${home}">
   <link rel="stylesheet" href="wiz-shell.css">
   <style>
@@ -119,6 +132,8 @@ const page = html
 assert.equal(page.match(/data-measurement-id=/g)?.length, 1);
 assert.ok(!page.includes('data-wiz-nav-icon'));
 assert.ok(page.includes(`<title>${title}</title>`));
+assert.equal(page.match(/name="twitter:image:alt"/g)?.length, 1);
+assert.deepEqual(JSON.parse(page.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]), structured);
 assert.ok(page.includes(`href="${source}/releases/tag/v${version}"`));
 assert.ok(page.includes(`href="${downloads}/${galleryZip}"`));
 assert.ok(page.includes(`href="${downloads}/SHA256SUMS"`));
