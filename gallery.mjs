@@ -74,12 +74,33 @@ const values = {
   source_href: source, action_href: '#marks', action_label: 'Get icons', product_links: links,
   license_href: source + '/blob/main/LICENSE', sitemap_href: './sitemap.xml',
 };
-function template(name) {
+function template(name, fields = values) {
   return read(join('website', name + '.html')).replaceAll('\r\n', '\n').trimEnd().replace(/\$(\w+)/g, (_, key) => {
-    assert.ok(Object.hasOwn(values, key), 'Missing template value ' + key);
-    return values[key];
+    assert.ok(Object.hasOwn(fields, key), 'Missing template value ' + key);
+    return fields[key];
   });
 }
+
+// Pages serves the same error document at any depth under /DesignWiz/.
+const root = new URL(home).pathname;
+const missingValues = {
+  ...values, main_id: 'main', home_href: root, action_href: root + '#marks',
+  mark_href: root + values.mark_href, sitemap_href: root + 'sitemap.xml',
+  product_links: links.replace(' aria-current="page"', ''),
+};
+const missing = template('404', missingValues)
+  .replace(/<!-- wiz:assets -->\s*<!-- \/wiz:assets -->/, `<link rel="stylesheet" href="${root}wiz-shell.css">`)
+  .replace(/<!-- wiz:header -->\s*<!-- \/wiz:header -->/, template('header', missingValues))
+  .replace(/<!-- wiz:footer -->\s*<!-- \/wiz:footer -->/, template('footer', missingValues));
+assert.ok(missing.includes('<meta name="robots" content="noindex">'));
+assert.ok(missing.includes('href="#main"') && missing.includes('<main id="main" tabindex="-1">'));
+assert.ok(missing.includes(`href="${root}#marks"`) && missing.includes(`href="${root}">Go to DesignWiz</a>`));
+assert.ok(missing.includes(`href="${root}wiz-shell.css"`) && missing.includes(missingValues.product_links));
+assert.doesNotMatch(missing, /aria-current|<!-- wiz:|<script|rel="canonical"/);
+for (const [, url] of missing.matchAll(/(?:src|href)="([^"]+)"/g)) {
+  assert.ok(url === '#main' || url.startsWith(root) || url.startsWith('https://'), 'Relative error page link: ' + url);
+}
+
 const title = 'DesignWiz | Icons, colours and controls for Wiz apps';
 const description = `Download Wiz product marks and browse Wiz Sunset icons for Windows. Explore ${palettes.length} desktop palettes and try searchable settings.`;
 const card = home + 'social-card.png';
@@ -154,6 +175,7 @@ copyFileSync('website/designwiz-card.png', '_site/social-card.png');
 copyFileSync('website/styles/wiz-shell.css', '_site/wiz-shell.css');
 copyFileSync('website/fonts/wiz-inter.woff2', '_site/wiz-inter.woff2');
 writeFileSync('_site/index.html', page);
+writeFileSync('_site/404.html', missing + '\n');
 writeFileSync('_site/wiz-analytics.js', loader);
 writeFileSync('_site/wiz-analytics.css', shared('wiz-analytics.css'));
 writeFileSync('_site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
