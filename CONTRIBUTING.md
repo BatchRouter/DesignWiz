@@ -20,6 +20,10 @@ Use Node.js 20 or newer. Run `npm test` and open [index.html](index.html) locall
 node gallery.mjs
 ```
 
+The hosted gallery builds `_site/404.html` from the shared error page, header and footer. Without this file GitHub Pages shows its generic error screen. The build checks that the page stays out of search results and links back to the gallery from any depth. The offline gallery does not include it.
+
+To check the hosted behavior, serve `_site/` at `/DesignWiz/` with `404.html` as the missing-file response. Open `/DesignWiz/missing/example/` and confirm HTTP 404. Use Tab and Enter to skip to the message, then follow **Go to DesignWiz**. Return to the missing address and check that **Get icons** opens the gallery at `#marks`.
+
 Include the affected component and theme in the pull request. Shared Rust controls are in [crates/wiz-ui](crates/wiz-ui): run `cargo test --workspace` and look at the affected page of the [gallery of the apps](examples/gallery/README.md). Change colors and sizes in [tokens.json](tokens.json) and run `node tokens.mjs`.
 
 A change in [website](website/README.md) reaches every product website. Run its two checks and build one website with it.
